@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Material Fields — Parametric Proto-Twin</title>
+<style>
+:root{--bg:#0d0a14;--bg2:#170f1f;--bg3:#24142c;--ink:#fff4ec;--dim:rgba(255,236,224,.64);--dim2:rgba(255,236,224,.4);--line:rgba(255,214,190,.13);--heat:linear-gradient(90deg,#3b0a6b,#9b1d6e,#e2421c,#ff8c1a,#ffd34a,#fff7d6);--or:#ff6a2b;--ye:#ffd23f;--cy:#6fe3ff;--gr:#9de6b8;--ok:#7dffa8;--warn:#ffcf5a;--bad:#ff8a8a;
+--mono:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;--sans:"Inter","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.55 var(--sans);background:var(--bg);-webkit-font-smoothing:antialiased}
+#heat{position:fixed;inset:0;z-index:0;pointer-events:none}
+#heatcv{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;opacity:.45}
+#dots{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(rgba(255,230,210,.10) 1px,transparent 1.2px);background-size:22px 22px}
+#therm{position:fixed;right:16px;top:50%;transform:translateY(-50%);height:50vh;width:5px;border-radius:3px;background:linear-gradient(to top,#3b0a6b,#9b1d6e,#e2421c,#ff8c1a,#ffd34a,#fff7d6);z-index:40;box-shadow:0 0 18px rgba(255,120,40,.35)}
+#therm i{position:absolute;left:-5px;width:15px;height:3px;background:#fff;box-shadow:0 0 8px #fff}
+#therm span{position:absolute;right:16px;transform:translateY(-50%);font:11px var(--mono);color:var(--ink);white-space:nowrap;text-align:right;text-shadow:0 0 6px #000}
+#therm b{position:absolute;right:14px;font:10px var(--mono);color:var(--dim2);font-weight:400}
+
+a{color:var(--cy)}
+.mono{font-family:var(--mono)}
+nav.top{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:18px;padding:10px 22px;background:rgba(13,10,20,.94);border-bottom:1px solid var(--line);font:12px var(--mono);letter-spacing:.04em}
+nav.top b{color:var(--or);font-weight:600;letter-spacing:.12em}
+nav.top .links{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav.top .links::-webkit-scrollbar{display:none}
+nav.top a{color:var(--dim);text-decoration:none;white-space:nowrap}
+nav.top a:hover,nav.top a.on{color:var(--ink)}
+nav.top a.xp{color:#1a0b05;background:linear-gradient(90deg,#e2421c,#ff8c1a);padding:3px 10px;border-radius:2px;font-weight:600}
+section{position:relative;z-index:1;padding:96px 6vw 70px;max-width:1500px;margin:0 auto}
+.kick{font:12px var(--mono);letter-spacing:.18em;color:var(--or);text-transform:uppercase;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.kick::after{content:"";flex:0 0 90px;height:2px;background:var(--heat)}
+h1{font-size:clamp(48px,8.5vw,130px);line-height:.9;margin:0;font-weight:800;letter-spacing:-.045em;background:linear-gradient(95deg,#fff7d6 0%,#ffd34a 30%,#ff8c1a 52%,#e2421c 72%,#9b1d6e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 40px rgba(255,110,30,.25))}
+h2{font-size:clamp(32px,4.8vw,64px);line-height:.98;margin:0 0 14px;font-weight:800;letter-spacing:-.035em}
+h2 em{font-style:normal;background:linear-gradient(90deg,#ffd34a,#ff6a2b 60%,#e2421c);-webkit-background-clip:text;background-clip:text;color:transparent}
+h3{font-size:19px;margin:0 0 6px;font-weight:650}
+.lede{font-size:clamp(16px,1.5vw,20px);color:var(--dim);max-width:780px;margin:0 0 30px}
+.lede b{color:var(--ink);font-weight:600}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.card{border:1px solid var(--line);border-radius:3px;background:rgba(24,13,28,.66);padding:18px;position:relative}
+.card .tag{font:11px var(--mono);letter-spacing:.12em;color:var(--dim2);text-transform:uppercase}
+.card p{margin:6px 0;color:var(--dim)}
+.hl{color:var(--or)}.hy{color:var(--ye)}.hc{color:var(--cy)}.hg{color:var(--gr)}
+.pill{display:inline-block;font:11px var(--mono);padding:2px 8px;border:1px solid var(--line);border-radius:20px;color:var(--dim);margin:2px 4px 2px 0}
+.ready{white-space:nowrap;font:11px var(--mono);padding:3px 8px;border-radius:2px;display:inline-flex;gap:6px;align-items:center}
+.ready i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.r3{background:rgba(125,255,168,.12);color:var(--ok)}.r3 i{background:var(--ok)}
+.r2{background:rgba(255,207,90,.12);color:var(--warn)}.r2 i{background:var(--warn)}
+.r1{background:rgba(255,138,138,.12);color:var(--bad)}.r1 i{background:var(--bad)}
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:10px 0 14px;font:12px var(--mono);color:var(--dim)}
+.ctl label{display:flex;gap:8px;align-items:center}
+.ctl output{color:var(--ink);min-width:54px;display:inline-block}
+input[type=range]{-webkit-appearance:none;appearance:none;width:150px;height:22px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--dim2)}
+input[type=range]::-moz-range-track{height:2px;background:var(--dim2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--or);margin-top:-6px;border:2px solid var(--bg)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--or);border:2px solid var(--bg)}
+select,button{font:12px var(--mono);color:var(--ink);background:var(--bg2);border:1px solid var(--line);padding:6px 10px;border-radius:2px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button.on,.seg button.on{background:linear-gradient(90deg,#e2421c,#ff8c1a);color:#1a0b05;border-color:#ff8c1a;font-weight:700}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}
+canvas{display:block;width:100%}
+/* hero */
+#hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:80px;padding-bottom:30px}
+#hero .rq{font-size:clamp(20px,2.5vw,34px);max-width:1150px;margin:22px 0 14px;line-height:1.22;font-weight:600;letter-spacing:-.01em;border-left:4px solid;border-image:linear-gradient(#ffd34a,#e2421c,#9b1d6e) 1;padding-left:22px}
+#hero .rq em{font-style:normal;color:#ffb347}
+#hero .rq span{color:var(--dim2);font:12px var(--mono);letter-spacing:.14em;display:block;margin-bottom:8px}
+#heroSvg{width:100%;height:auto;margin:10px 0 0;max-height:40vh;cursor:ew-resize;touch-action:pan-y}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.cta a{font:13px var(--mono);padding:11px 18px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;letter-spacing:.06em}
+.cta a.p{background:linear-gradient(90deg,#e2421c,#ff8c1a,#ffd34a);border-color:#ff8c1a;color:#1a0b05;font-weight:700;box-shadow:0 0 30px rgba(255,120,30,.35)}
+.nomech{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.nomech span{font:12px var(--mono);color:var(--dim);border:1px dashed var(--dim2);padding:4px 10px;text-decoration:line-through;text-decoration-color:var(--or)}
+/* references */
+.ref{display:grid;grid-template-columns:1.05fr 1fr;gap:0;padding:0}
+.ref .fig{position:relative;background:#120a18;min-height:250px;border-right:1px solid var(--line);overflow:hidden}
+.ref .fig svg,.ref .fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ref .fig .cap{position:absolute;left:10px;bottom:8px;font:10px var(--mono);color:var(--dim2);background:rgba(6,25,46,.8);padding:2px 6px}
+.ref .fig .add{position:absolute;right:8px;top:8px;font:10px var(--mono);opacity:.75}
+.ref .txt{padding:18px}
+.ref .yr{font:12px var(--mono);color:var(--or)}
+.ref ul{margin:8px 0;padding-left:18px;color:var(--dim)}.ref li{margin:3px 0}
+.ref .links a{font:12px var(--mono);margin-right:12px;white-space:nowrap}
+.take{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13.5px;margin:10px 0}
+.take b{font:11px var(--mono);letter-spacing:.08em;padding-top:2px}
+.gap{border:1px solid var(--or);background:rgba(255,106,43,.07)}
+/* lab */
+.labtabs{display:flex;gap:0;flex-wrap:nowrap;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px}
+.labtabs button{white-space:nowrap;border:0;border-bottom:2px solid transparent;background:none;padding:12px 16px;color:var(--dim);font:13px var(--mono)}
+.labtabs button.on{color:var(--ink);border-bottom-color:var(--or);background:none;font-weight:600}
+.labtabs button em{font-style:normal;color:var(--or);margin-right:6px}
+.labpane{display:none}.labpane.on{display:block}
+.bench{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}.bench>*,.grid>*{min-width:0}
+.tests{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.test{border:1px solid var(--line);padding:12px;background:rgba(24,13,28,.6)}
+.test .v{font:22px var(--mono);margin:4px 0}
+.test .n{font:11px var(--mono);color:var(--dim2)}
+.test.s2{border-color:rgba(125,255,168,.5)}.test.s1{border-color:rgba(255,207,90,.5)}.test.s0{border-color:rgba(255,138,138,.6)}
+.test.s2 .v{color:var(--ok)}.test.s1 .v{color:var(--warn)}.test.s0 .v{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font:11px var(--mono);letter-spacing:.1em;color:var(--dim2);text-transform:uppercase;font-weight:500}
+td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+/* experiments */
+.labsum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 30px}
+.sum{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:14px 16px;background:rgba(24,13,28,.66);border-radius:3px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
+.sum:hover{border-color:#ff8c1a;transform:translateY(-2px)}
+.sum::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--heat)}
+.sum .n{font:11px var(--mono);letter-spacing:.14em;color:var(--dim2)}
+.sum b{display:block;font-size:22px;line-height:1.15;margin:8px 0 6px;font-weight:800}
+.sum i{font-style:normal;color:var(--dim);font-size:13px}
+.exp{margin:0 0 70px;padding-top:30px;border-top:1px solid var(--line)}
+.exphead{display:flex;gap:22px;align-items:flex-start;margin-bottom:14px}
+.exphead .no{font:800 clamp(56px,7vw,96px)/.8 var(--sans);letter-spacing:-.05em;background:linear-gradient(180deg,#ffd34a,#e2421c 60%,#9b1d6e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.exphead h3{font-size:clamp(22px,2.4vw,32px);line-height:1.15;letter-spacing:-.015em;margin-top:6px;font-weight:750}
+.method{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 14px;border:1px solid var(--line)}
+.method div{padding:10px 14px;font-size:13.5px;color:var(--dim)}.method div+div{border-left:1px solid var(--line)}
+.method b{display:block;font:11px var(--mono);letter-spacing:.12em;color:#ff8c1a;margin-bottom:3px}
+.anim{padding:12px 12px 4px;margin-bottom:14px}
+.tryit{font:11px var(--mono);letter-spacing:.14em;color:var(--dim2);margin:18px 0 4px;display:flex;align-items:center;gap:10px}.tryit::after{content:"";flex:1;height:1px;background:var(--line)}
+.concl{margin-top:14px;padding:16px 20px;border-left:4px solid;border-image:linear-gradient(#ffd34a,#e2421c) 1;background:rgba(255,120,30,.07);font-size:clamp(16px,1.5vw,20px);line-height:1.4}
+.concl b{font:12px var(--mono);letter-spacing:.14em;color:#ff8c1a;display:block;margin-bottom:4px;font-weight:600}
+/* loop */
+.loop{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+.node{border:1px solid var(--line);padding:16px 14px;background:rgba(24,13,28,.7);position:relative;min-height:220px;transition:border-color .3s,background .3s}
+.node+.node{border-left:0}
+.node .st{font:11px var(--mono);letter-spacing:.14em;color:var(--or)}
+.node h3{font-size:22px;margin:6px 0}
+.node .live{font:13px var(--mono);color:var(--ink);margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);min-height:44px}
+.node.act{border-color:#ff8c1a;background:linear-gradient(180deg,rgba(255,106,43,.16),rgba(155,29,110,.08));box-shadow:0 0 30px rgba(255,110,30,.18)}
+.node::after{content:"→";position:absolute;right:-10px;top:18px;color:var(--or);z-index:2;font:16px var(--mono)}
+.node:last-child::after{content:"↺";right:10px}
+/* possibility */
+.pmap{display:grid;grid-template-columns:110px repeat(12,1fr);gap:2px;font:11px var(--mono)}
+.pmap div{padding:6px 2px;text-align:center}
+.pmap .c{cursor:pointer;min-height:30px;border:1px solid transparent}
+.pmap .c:hover{border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font:12px var(--mono);color:var(--dim);margin:12px 0}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+/* scenarios */
+.scn{cursor:pointer;transition:border-color .2s}
+.scn:hover{border-color:var(--dim)}
+.scn.on{border-color:var(--or)}
+.verdict{font:12px var(--mono);margin-top:8px}
+/* experience */
+#xp{max-width:none;padding:0;margin:0}
+#xpHead{padding:96px 6vw 24px;max-width:1500px;margin:0 auto}
+#stage{position:relative;height:100svh;min-height:520px;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#gl:active{cursor:grabbing}
+.hud{position:absolute;font:12px var(--mono);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+.hud .box{background:rgba(16,9,22,.62);border:1px solid rgba(255,255,255,.18);padding:10px 12px;pointer-events:auto}
+#hudTL{left:16px;top:58px;max-width:300px}
+#hudTL .t{font-size:30px;line-height:1;font-weight:600}
+#hudTL .row{display:flex;justify-content:space-between;gap:16px;margin-top:3px}
+#hudTL .row span:first-child{color:rgba(255,255,255,.65)}
+#hudTR{right:16px;top:58px;text-align:right;width:250px}
+#spot{font-size:20px;font-weight:700;letter-spacing:.06em}
+#hudB{left:16px;right:16px;bottom:16px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+#hudB .box{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap}
+#hudB input[type=range]{width:220px}
+#tag3d{position:absolute;font:11px var(--mono);color:#fff;background:rgba(16,9,22,.75);border-left:2px solid var(--or);padding:5px 8px;pointer-events:none;white-space:nowrap;transform:translate(10px,-50%)}
+#pad{position:absolute;right:16px;bottom:120px;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px;pointer-events:auto}
+#pad button{font-size:16px;padding:0;background:rgba(16,9,22,.7);border-color:rgba(255,255,255,.25)}
+#pad button:active{background:var(--or)}
+#axoLeg{left:50%;top:58px;transform:translateX(-50%);font:11px var(--mono);background:rgba(16,9,22,.7);padding:8px 12px;border:1px solid rgba(255,255,255,.18)}
+#axoLeg .gr{display:inline-block;width:160px;height:8px;vertical-align:middle;margin:0 8px;background:var(--heat)}
+#hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:13px var(--mono);background:rgba(16,9,22,.75);padding:12px 16px;border:1px solid rgba(255,255,255,.25);pointer-events:none;transition:opacity .6s;text-align:center}
+#views button{background:rgba(16,9,22,.7)}
+#views button.on{background:linear-gradient(90deg,#e2421c,#ff8c1a)}
+.bar{height:6px;background:rgba(255,255,255,.15);margin-top:6px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--or)}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff}
+/* hardware */
+.hw td:first-child{font-weight:600}.hw tr[data-l]{cursor:pointer}.hw tr[data-l]:hover td,.hw tr.on td{background:rgba(255,140,26,.10)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.steps div{border:1px solid var(--line);padding:14px;margin-left:-1px;background:rgba(24,13,28,.6)}
+.steps b{font:12px var(--mono);color:var(--or);display:block}
+/* iteration */
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+.tl .v{border-top:2px solid var(--dim2);padding:14px 14px 0 0;position:relative}
+.tl .v::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--dim2)}
+.tl .v.x::before{border-color:var(--bad)}.tl .v.ok::before{border-color:var(--ok);background:var(--ok)}
+.tl .v b{font:12px var(--mono);color:var(--or)}
+.tl .v p{color:var(--dim);font-size:13.5px;margin:4px 0}
+.tl .v .why{font:11.5px var(--mono);color:var(--ink);border-left:2px solid var(--or);padding-left:8px;margin-top:8px}
+.refs ol{padding-left:22px;color:var(--dim)}.refs li{margin:8px 0}.refs li b{color:var(--ink);font-weight:600}
+footer{position:relative;z-index:1;text-align:center;padding:40px;color:var(--dim2);font:11px var(--mono)}
+.note{font:12px var(--mono);color:var(--dim2);margin-top:10px}
+.mob{display:none}@media (max-width:980px){
+ #therm{display:none}
+ .labsum{grid-template-columns:1fr 1fr}.method{grid-template-columns:1fr}.method div+div{border-left:0;border-top:1px solid var(--line)}.mob{display:inline-block}}
+@media (max-width:980px){
+ #therm{display:none}
+ .labsum{grid-template-columns:1fr 1fr}.method{grid-template-columns:1fr}.method div+div{border-left:0;border-top:1px solid var(--line)}
+ .g3,.g4,.g5{grid-template-columns:1fr 1fr}.g2,.bench,.ref{grid-template-columns:1fr}
+ .ref .fig{border-right:0;border-bottom:1px solid var(--line)}
+ .loop{grid-template-columns:1fr}.node+.node{border-left:1px solid var(--line);border-top:0}.node{min-height:0}.node::after{content:"↓";right:14px;top:auto;bottom:-12px}
+ .tests{grid-template-columns:1fr 1fr}.steps,.tl{grid-template-columns:1fr}.tl .v{border-top:0;border-left:2px solid var(--dim2);padding:0 0 18px 18px}.tl .v::before{left:-7px;top:0}
+ .pmap{grid-template-columns:70px repeat(12,1fr);font-size:9px}
+ #hudTL{left:10px;top:50px;max-width:47%;font-size:10.5px}#hudTL .t{font-size:22px}#hudTL .row.x{display:none}
+ #hudTR{right:10px;top:50px;left:auto;bottom:auto;width:47%;text-align:right;font-size:10.5px}#spot{font-size:16px}#hOut{font-size:15px!important}
+ #hudB{left:10px;right:10px;bottom:10px;gap:6px}#hudB .box{gap:8px 10px;padding:8px}
+ #hudB .more{display:none}#hudB.open .more{display:flex}
+ #hudB input[type=range]{width:130px}
+ #views button{padding:5px 7px;font-size:11px}
+ #pad{bottom:132px;right:10px;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px)}
+ #tag3d{font-size:10px}
+}
+@media (max-width:560px){.g3,.g4,.g5,.tests{grid-template-columns:1fr}section{padding:84px 5vw 50px}nav.top{padding:9px 12px}}
+</style>
+</head>
+<body>
+<div id="heat"></div><canvas id="heatcv" width="64" height="36"></canvas><div id="dots"></div>
+<div id="therm"><i></i><span></span></div>
+<nav class="top"><b>MATERIAL&nbsp;FIELDS</b><div class="links">
+<a href="#research">01 Research</a><a href="#lab">02 Lab</a><a href="#loop">03 Loop</a><a href="#params">04 Parameters</a><a href="#poss">05 Possibility</a><a href="#scen">06 Scenarios</a><a href="#xp" class="xp">07 Stand under it ▸</a><a href="#hw">08 Hardware</a><a href="#iter">09 Iteration</a><a href="#answer">10 Answer</a><a href="#refs">11 References</a></div></nav>
+
+<!-- ============ HERO ============ -->
+<section id="hero">
+ <div class="kick">Istanbul Bilgi University · ID 452 · Midterm · Parametric Proto-Twin</div>
+ <h1>Material Fields</h1>
+ <div class="rq"><span>RESEARCH QUESTION</span>Can the climate-driven <em>decay</em> of materials — softening with heat, swelling with moisture, warping — be used not as a flaw but as a <em>design tool</em>? And can <em>spatially varying material properties</em> control these changes to create mechanism-free, adaptive architectural components?</div>
+ <p class="lede">Our test case: a pavilion canopy that <b>grows out of the heat</b>. Each strip is a rolled, curved tape with a heat-memory layer. When the roof gets hot the material itself changes shape and the strip snaps straight into a horizontal shade; when it cools, it rolls back. The decay becomes the machine.</p>
+ <svg id="heroSvg" viewBox="0 0 1200 360" aria-label="Pavilion section; move the pointer to move the sun"></svg>
+ <div class="nomech"><span>motor</span><span>sensor</span><span>wire</span><span>battery</span><span>hinge</span><span>piston</span><span>software</span></div>
+ <div class="cta"><a href="#xp" class="p">Stand under it — 1:1 ▸</a><a href="#lab">Enter the lab</a><a href="#research">See the real research</a></div>
+</section>
+
+<!-- ============ 01 RESEARCH ============ -->
+<section id="research">
+ <div class="kick">01 · Research base</div>
+ <h2>Built on <em>real, tested</em> work.</h2>
+ <p class="lede">Each reference proves one piece. None of them does what we propose — <b>the gap is our contribution</b>, and we say so.</p>
+ <div class="grid" style="gap:16px">
+  <div class="card ref" data-ref="sg">
+   <div class="fig"><svg viewBox="0 0 400 260" id="figSG"></svg><span class="cap">diagram · our reading of the project</span><button class="add">+ add photo</button></div>
+   <div class="txt">
+    <div class="yr">2023 · ICD / IntCDC Stuttgart + Univ. Freiburg</div>
+    <h3>Solar Gate — weather-responsive shading</h3>
+    <p>4D-printed cellulose bilayers, inspired by the pine-cone scale, installed on the south skylight of the livMatS Biomimetic Shell in Freiburg and observed outdoors for a year. No motor, no electricity: humidity alone opens and closes the shade.</p>
+    <div class="take"><b class="hg">WE TAKE</b><span>Proof that a climate-driven material can be the sensor <i>and</i> the actuator of a building component, outdoors, for a year.</span><b class="hl">LIMIT</b><span>Small elements in a frame; they curl in place. Humidity only. Not a self-supporting span.</span></div>
+    <div class="links"><a href="https://doi.org/10.1038/s41467-024-54808-8" target="_blank" rel="noopener">Paper · Nature Comm. 2024 ↗</a><a href="https://www.icd.uni-stuttgart.de/projects/solar-gate" target="_blank" rel="noopener">Project + video ↗</a></div>
+   </div>
+  </div>
+  <div class="card ref" data-ref="hs">
+   <div class="fig"><svg viewBox="0 0 400 260" id="figHS"></svg><span class="cap">diagram · our reading of the project</span><button class="add">+ add photo</button></div>
+   <div class="txt">
+    <div class="yr">2012 · Achim Menges + Steffen Reichert · Centre Pompidou, Paris</div>
+    <h3>HygroScope — Meteorosensitive Morphology</h3>
+    <p>A surface of 4,000+ maple-veneer / synthetic composite elements that opens and closes with relative humidity inside a glass case. The behaviour is <b>programmed into the material</b> through fibre direction, layer layout, length-width-thickness ratio, geometry and the humidity at production.</p>
+    <div class="take"><b class="hg">WE TAKE</b><span>The idea that property layout = behaviour. Varying these parameters across a surface is exactly our research question.</span><b class="hl">LIMIT</b><span>Wood needs dry air to move. Our climate atlas shows it fails in humid Istanbul (Lab D).</span></div>
+    <div class="links"><a href="https://vimeo.com/41075549" target="_blank" rel="noopener">Video (Vimeo) ↗</a><a href="https://www.icd.uni-stuttgart.de/?p=7291" target="_blank" rel="noopener">ICD project page ↗</a></div>
+   </div>
+  </div>
+  <div class="grid g3">
+   <div class="card">
+    <div class="tag">2008 · Syracuse University</div>
+    <h3>Two-way shape-memory polymer</h3>
+    <p>Chung, Romo-Uribe &amp; Mather showed a semicrystalline polymer network that changes shape on heating and goes back on cooling — reversibly. Mather later patented reversible SMPs triggered by ambient conditions (US 10,040,909 B2).</p>
+    <p><span class="hg">Take:</span> our active layer. <span class="hl">Limit:</span> early versions need a bias load; tested at lab scale, not outdoors.</p>
+    <span class="ready r2"><i></i>LAB-PROVEN</span>
+   </div>
+   <div class="card">
+    <div class="tag">2018 · NASA Langley</div>
+    <h3>Bistable tape-spring booms</h3>
+    <p>Lee &amp; Fernandez: thin curved composite tapes that are stable both rolled on a coil and straight — like a steel tape measure. Used to deploy booms and solar sails.</p>
+    <p><span class="hg">Take:</span> how a thin strip holds itself horizontal. <span class="hl">Limit:</span> deployed by a motor, not by climate.</p>
+    <span class="ready r3"><i></i>FLIGHT-PROVEN</span>
+   </div>
+   <div class="card">
+    <div class="tag">Vera Parlac · Building Dynamics</div>
+    <h3>SKiN / responsive surfaces</h3>
+    <p>Surfaces whose local material properties differ across the field, so one stimulus produces a pattern of motion instead of a single movement.</p>
+    <p><span class="hg">Take:</span> graded properties across a field. We grade the SMP transition temperature 40 → 50 °C along the beam.</p>
+    <span class="ready r2"><i></i>PROTOTYPE</span>
+   </div>
+  </div>
+  <div class="card gap">
+   <div class="tag hl">OUR STEP — NOT YET IN THE LITERATURE</div>
+   <h3>Climate-material (Solar Gate, Mather) + bistable tape (NASA) + graded property field (HygroScope, SKiN) = a canopy that extends itself horizontally.</h3>
+   <p>Nobody has yet let the climate itself snap a tape spring. This proto-twin tests whether it could work, where on Earth, and where it fails.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 02 LAB ============ -->
+<section id="lab">
+ <div class="kick">02 · The lab</div>
+ <h2>Four experiments, <em>four findings.</em></h2>
+ <p class="lede">From one strip in a climate chamber to eight cities on the planet. Each experiment asks one question, changes one thing, and gives one answer. <b>Every number is calculated live</b> by the twin.</p>
+ <div class="labsum" id="labsum">
+  <a href="#exp1" class="sum"><span class="n">01 · BENCH</span><b id="sum1">—</b><i>Does heat alone snap a strip straight?</i></a>
+  <a href="#exp2" class="sum"><span class="n">02 · GRADIENT</span><b id="sum2">—</b><i>Can a property gradient shape the movement?</i></a>
+  <a href="#exp3" class="sum"><span class="n">03 · STRUCTURE</span><b id="sum3">—</b><i>Can a 2.5 m strip hold itself horizontal?</i></a>
+  <a href="#exp4" class="sum"><span class="n">04 · CLIMATE</span><b id="sum4">—</b><i>Which material works where on Earth?</i></a>
+ </div>
+
+ <div class="exp" id="exp1">
+  <div class="exphead"><div class="no">01</div><div><div class="tag">EXPERIMENT 01 · BENCH · ONE STRIP</div><h3>Does heat alone snap a strip straight — and back?</h3></div></div>
+  <div class="method"><div><b>WE CHANGE</b>temperature in a climate chamber, 30 ↔ 55 °C</div><div><b>WE MEASURE</b>shape of the strip: rolled or straight</div><div><b>MATERIALS</b>dark top coat · two-way SMP 1.4 mm · GFRP tape 0.6 mm</div></div>
+  <div class="card anim"><div class="tag">SET-UP · animated · one heat / cool cycle</div><canvas id="an1" style="height:340px"></canvas></div>
+  <div class="tryit">TRY IT — move the stimulus yourself, or compare materials</div>
+  <div class="labpane on" id="paneA">
+  <div class="ctl"><span>Material</span><span class="seg" id="aMat"></span>
+   <label>Stimulus <input type="range" id="aS" min="0" max="100" value="30"><output id="aSo"></output></label>
+   <button id="aAuto">▶ heat / cool cycle</button></div>
+  <div class="bench">
+   <div class="card" style="padding:0"><canvas id="cvA" style="height:420px"></canvas></div>
+   <div class="grid" style="gap:12px;align-content:start">
+    <div class="card"><div class="tag">Memory · hysteresis loop</div><canvas id="cvA2" style="height:200px"></canvas><p class="note">Opens at the threshold, closes only after the band. This band is the system's memory: it stops the strip fluttering when a cloud passes.</p></div>
+    <div class="card" id="aInfo"></div>
+   </div>
+  </div>
+  </div>
+  <div class="concl" id="concl1"></div>
+ </div>
+
+ <div class="exp" id="exp2">
+  <div class="exphead"><div class="no">02</div><div><div class="tag">EXPERIMENT 02 · GRADIENT · THE RESEARCH QUESTION</div><h3>Can a spatial gradient of one material property shape the movement?</h3></div></div>
+  <div class="method"><div><b>WE CHANGE</b>the SMP transition temperature along the beam: uniform 45 °C vs graded 40 → 50 °C</div><div><b>WE MEASURE</b>which strips open, and when</div><div><b>SAME</b>material, geometry, weather</div></div>
+  <div class="card anim"><div class="tag">PLAN · animated · roof temperature rises and falls</div><canvas id="an2" style="height:360px"></canvas></div>
+  <div class="tryit">TRY IT — one real day, any city · hover the chart for values</div>
+  <div class="labpane on" id="paneB">
+  <div class="ctl"><label>City <select id="bLoc"></select></label><label>Month <select id="bMon"></select></label><span>Material</span><span class="seg" id="bMat"></span>
+   <label>Property gradient <input type="range" id="bG" min="0" max="100" value="60"><output id="bGo"></output></label></div>
+  <div class="card" style="padding:0"><canvas id="cvB" style="height:440px;cursor:crosshair"></canvas></div>
+  <div class="grid g4" style="margin-top:12px" id="bStats"></div>
+  </div>
+  <div class="concl" id="concl2"></div>
+ </div>
+
+ <div class="exp" id="exp3">
+  <div class="exphead"><div class="no">03</div><div><div class="tag">EXPERIMENT 03 · STRUCTURE · SCALE-UP</div><h3>Can a 2.5 m strip carry itself horizontally, roll up small and survive wind?</h3></div></div>
+  <div class="method"><div><b>WE CHANGE</b>length, width, curve depth, layer thickness</div><div><b>WE MEASURE</b>snap force · sag · coil size · response time · wind stress</div><div><b>PHYSICS</b>tape-spring stiffness I ≈ 0.089·t·b·f² · sag = qL³/8EI</div></div>
+  <div class="labpane on" id="paneC">
+  <div class="ctl"><span>Material</span><span class="seg" id="cMat"></span>
+   <label>Length <input type="range" id="cL" min="0.5" max="4" step="0.1" value="2.5"><output id="cLo"></output></label>
+   <label>Width <input type="range" id="cB" min="0.15" max="0.6" step="0.01" value="0.5"><output id="cBo"></output></label>
+   <label>Curve depth <input type="range" id="cF" min="10" max="80" step="1" value="45"><output id="cFo"></output></label>
+   <label>Tape t <input type="range" id="cTp" min="0.2" max="1.2" step="0.05" value="0.5"><output id="cTpo"></output></label>
+   <label>Active t <input type="range" id="cTa" min="0.2" max="3" step="0.05" value="1"><output id="cTao"></output></label></div>
+  <div class="bench">
+   <div class="card" style="padding:0"><canvas id="cvC" style="height:400px"></canvas></div>
+   <div><div class="tests" id="cTests"></div><div class="card" style="margin-top:12px" id="cVerdict"></div></div>
+  </div>
+  <p class="note">Physics: snap index = active-layer moment ÷ moment to flatten the curved section · wind 10 m/s ≈ 61 Pa · response time = t²/α (heat) or t²/4D (moisture). GFRP tape E = 20 GPa.</p>
+  </div>
+  <div class="concl" id="concl3"></div>
+ </div>
+
+ <div class="exp" id="exp4">
+  <div class="exphead"><div class="no">04</div><div><div class="tag">EXPERIMENT 04 · CLIMATE · MATERIAL RACE</div><h3>Which material actually works — and where on Earth?</h3></div></div>
+  <div class="method"><div><b>WE CHANGE</b>material (wood veneer · two-way SMP · SMA wire) and city</div><div><b>WE MEASURE</b>share of hot, sunny hours (air ≥ 26 °C, sun ≥ 300 W/m²) with the canopy out</div><div><b>DATA</b>monthly climate normals · clear-sky sun model</div></div>
+  <div class="card anim"><div class="tag">RACE · animated · one July day, three strips</div><div class="ctl" style="margin:6px 0 0"><span class="seg" id="an3City"></span></div><canvas id="an3" style="height:330px"></canvas></div>
+  <div class="tryit">FULL RESULT — 8 cities × 3 materials, whole year</div>
+  <div class="labpane on" id="paneD">
+  <div class="card" style="overflow-x:auto"><table id="dTab"></table></div>
+  </div>
+  <div class="concl" id="concl4"></div>
+ </div>
+</section>
+
+<!-- ============ 03 LOOP ============ -->
+<section id="loop">
+ <div class="kick">03 · System loop</div>
+ <h2>The material is <em>the whole loop.</em></h2>
+ <p class="lede">A proto-twin normally needs sensors, a controller and motors. Here each step happens <b>inside the strip</b>. Values below are live from the 1:1 experience.</p>
+ <div class="loop" id="loopEl">
+  <div class="node" data-n="0"><div class="st">01 SENSE</div><h3>Absorb</h3><p class="note">The dark top coat absorbs sun. Surface temperature T<sub>s</sub> ≈ T<sub>air</sub> + 0.6·I / 17.</p><div class="live" id="lv0"></div></div>
+  <div class="node" data-n="1"><div class="st">02 REMEMBER</div><h3>Lag + band</h3><p class="note">Thermal lag (τ ≈ 6 min) and a 3 °C hysteresis band: the strip remembers whether it is out.</p><div class="live" id="lv1"></div></div>
+  <div class="node" data-n="2"><div class="st">03 DECIDE</div><h3>Threshold</h3><p class="note">The polymer's transition temperature, graded 40 → 50 °C along the beam. Physics decides, not code.</p><div class="live" id="lv2"></div></div>
+  <div class="node" data-n="3"><div class="st">04 RESPOND</div><h3>Snap</h3><p class="note">The active layer bends the tape past its snap point; it straightens and locks horizontal.</p><div class="live" id="lv3"></div></div>
+  <div class="node" data-n="4"><div class="st">05 EXPLAIN</div><h3>Shade</h3><p class="note">You read the state directly: length of canopy and the shadow on the floor.</p><div class="live" id="lv4"></div></div>
+ </div>
+</section>
+
+<!-- ============ 04 PARAMETERS ============ -->
+<section id="params">
+ <div class="kick">04 · Parameters</div>
+ <h2>What is fixed, what moves, what we design.</h2>
+ <div class="card" style="overflow-x:auto"><table id="pTab"></table></div>
+ <div class="card" style="margin-top:14px"><div class="tag">Dependencies · tap a box to trace what it drives and what drives it</div><canvas id="cvDep" style="height:300px;cursor:pointer"></canvas></div>
+</section>
+
+<!-- ============ 05 POSSIBILITY ============ -->
+<section id="poss">
+ <div class="kick">05 · Possibility space</div>
+ <h2>Five ways <em>a day can end.</em></h2>
+ <p class="lede">Every cell is one simulated day (2-day spin-up, 44 strips). Change the design parameters and watch the map re-classify. <b>Tap a cell to stand under that day.</b></p>
+ <div class="ctl"><span>Material</span><span class="seg" id="pMat"></span>
+  <label>Threshold shift <input type="range" id="pThr" min="-10" max="10" step="0.5" value="0"><output id="pThro"></output></label>
+  <label>Memory band <input type="range" id="pBand" min="0" max="8" step="0.25" value="3"><output id="pBando"></output></label>
+  <label>Gradient <input type="range" id="pG" min="0" max="100" value="60"><output id="pGo"></output></label>
+  <label><input type="checkbox" id="pCl" checked> passing clouds</label></div>
+ <div class="legend" id="pLeg"></div>
+ <div class="card" style="overflow-x:auto"><div class="pmap" id="pMap"></div></div>
+ <p class="note" id="pCount"></p>
+</section>
+
+<!-- ============ 06 SCENARIOS ============ -->
+<section id="scen">
+ <div class="kick">06 · Scenarios</div>
+ <h2>Balanced · Extreme · <em>Failure</em></h2>
+ <p class="lede">Each scenario is a full day. Pick one and step under the canopy to live through it.</p>
+ <div class="grid g3" id="scnCards"></div>
+</section>
+
+<!-- ============ 07 EXPERIENCE ============ -->
+<section id="xp">
+ <div id="xpHead"><div class="kick">07 · Experience · 1:1</div><h2>Stand <em>under it.</em></h2>
+ <p class="lede">You are 1.6 m tall, standing on the pavilion deck. Drag to look around, walk with <b>W A S D</b> or the arrows. Let the day run and watch the canopy grow over your head when the roof gets hot.</p></div>
+ <div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="tag3d" style="display:none"></div>
+  <div class="hud" id="hudTL"><div class="box">
+   <div class="t" id="hTime">14:00</div><div id="hPlace" style="opacity:.75;margin-bottom:6px"></div>
+   <div class="row x"><span>Air</span><span id="hT"></span></div>
+   <div class="row x"><span>Humidity</span><span id="hRH"></span></div>
+   <div class="row x"><span>Sun</span><span id="hI"></span></div>
+   <div class="row"><span>Strip surface</span><span id="hTs"></span></div>
+   <div class="row"><span>Threshold</span><span id="hThr"></span></div>
+   <div class="bar" id="hBar"><i></i><b></b></div>
+  </div></div>
+  <div class="hud" id="hudTR"><div class="box">
+   <div style="opacity:.7">YOUR SPOT</div><div id="spot">SUN</div>
+   <div id="spotI" style="opacity:.85"></div>
+   <div style="margin-top:8px;opacity:.7">CANOPY OUT</div><div style="font-size:20px" id="hOut"></div>
+   <div id="hShade" style="opacity:.85"></div>
+  </div></div>
+  <div id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
+  <div class="hud" id="hudB">
+   <div class="box">
+    <button id="xPlay">❚❚</button>
+    <label>Time <input type="range" id="xT" min="0" max="24" step="0.05" value="9"></label>
+    <button id="xMore" class="mob">⚙ settings</button>
+    <label class="more">Speed <select id="xSp"><option value="0.25">15 min/s</option><option value="0.5" selected>30 min/s</option><option value="1">1 h/s</option><option value="2">2 h/s</option></select></label>
+    <label class="more">City <select id="xLoc"></select></label>
+    <label class="more">Month <select id="xMon"></select></label>
+    <label class="more">Material <select id="xMat"></select></label>
+    <label class="more"><input type="checkbox" id="xCl"> clouds</label>
+   </div>
+   <div class="box" id="views"><button data-v="stand" class="on">Stand under</button><button data-v="bench">Sit on bench</button><button data-v="up">Look up</button><button data-v="path">Approach</button><button data-v="out">Step back</button><button data-v="axo" class="axo">◇ Axo view</button><button id="xTh">Thermal</button></div>
+  </div>
+  <div id="hint">Drag to look · W A S D to walk</div>
+  <div id="axoLeg" class="hud" style="display:none"></div>
+ </div>
+</section>
+
+<!-- ============ 08 HARDWARE ============ -->
+<section id="hw">
+ <div class="kick">08 · Future hardware map</div>
+ <h2>From twin to <em>real prototype.</em></h2>
+ <p class="lede">The "hardware" is a material sandwich. The only electronics are for <b>checking</b> the twin against reality — they never control anything.</p>
+ <div class="grid g2">
+  <div class="card" style="padding:0"><canvas id="cvHW" style="height:380px"></canvas></div>
+  <div class="card" style="overflow-x:auto"><table class="hw" id="hwTab">
+   <tr><th>Part</th><th>Real material</th><th>Loop role</th><th>Readiness</th></tr>
+   <tr data-l="0"><td>Top coat</td><td>Dark, UV-stable coating (absorbs sun)</td><td>Sense</td><td><span class="ready r3"><i></i>off-the-shelf</span></td></tr>
+   <tr data-l="1"><td>Active layer</td><td>Two-way SMP film, semicrystalline network, 1.4 mm</td><td>Remember · Decide</td><td><span class="ready r2"><i></i>lab-proven</span></td></tr>
+   <tr data-l="2"><td>Passive tape</td><td>GFRP bistable tape, 0.6 mm, 300 mm wide, 60 mm curve</td><td>Respond · hold</td><td><span class="ready r3"><i></i>space-proven</span></td></tr>
+   <tr><td>Beam + roots</td><td>Aluminium box beam on 3 steel columns, 2.7 m</td><td>Structure</td><td><span class="ready r3"><i></i>standard</span></td></tr>
+   <tr><td>Check kit</td><td>Thermocouples, RH logger, time-lapse camera</td><td>Validate the twin only</td><td><span class="ready r3"><i></i>off-the-shelf</span></td></tr>
+  </table></div>
+ </div>
+ <h3 style="margin:26px 0 10px">Prototype path</h3>
+ <div class="steps">
+  <div><b>STEP 1 · 30 cm</b>Coupon in a climate chamber. Cycle 30 ↔ 55 °C. Does it snap? How many cycles?</div>
+  <div><b>STEP 2 · 1 m</b>One strip on a real roof for a full summer. UV ageing, creep, dust.</div>
+  <div><b>STEP 3 · 2.5 m</b>Full-length pair. Wind test at 10 m/s. Sag measurement.</div>
+  <div><b>STEP 4 · module</b>7 strips with graded thresholds. Does the wave appear?</div>
+  <div><b>STEP 5 · pavilion</b>44 strips. Compare logged data with this twin.</div>
+ </div>
+</section>
+
+<!-- ============ 09 ITERATION ============ -->
+<section id="iter">
+ <div class="kick">09 · Playtest &amp; iteration</div>
+ <h2>What changed, <em>and why.</em></h2>
+ <p class="lede">Each version was tested — in the twin or by people reading it — and the failure drove the next one.</p>
+ <div class="tl">
+  <div class="v x"><b>v0 · mechanism</b><p>Scissor arms and wax pistons pushed the canopy out.</p><div class="why">✕ It is a machine, not a material. Off-topic.</div></div>
+  <div class="v x"><b>v1 · curling façade</b><p>Wood bilayers curl open and closed in place.</p><div class="why">✕ Only curls. Cannot make a horizontal canopy.</div></div>
+  <div class="v x"><b>v2 · wood tape, 10 % MC</b><p>Bistable tape + wood layer. Opens when wood moisture ≤ 10 %.</p><div class="why">✕ Reviewers: "we can't see it isn't mechanical." Added exploded layers + "not inside" list.</div></div>
+  <div class="v x"><b>v3 · wood, 8.5 % MC</b><p>Threshold tuned so strips don't stay out all night in dry cities.</p><div class="why">✕ Atlas: works in Ankara and Madrid, fails in Istanbul and Singapore.</div></div>
+  <div class="v ok"><b>v4 · two-way SMP</b><p>Heat-memory polymer, graded 40–50 °C, 3 °C band. Covers ≈ 90 % of hot sunny hours in every city that has them.</p><div class="why">✓ Current. Readiness tagged honestly: lab-proven, not yet outdoors.</div></div>
+ </div>
+</section>
+
+<!-- ============ 10 ANSWER ============ -->
+<section id="answer">
+ <div class="kick">10 · Answer</div>
+ <h2>Yes — but <em>where</em> and <em>with what</em> decides.</h2>
+ <div class="grid g3">
+  <div class="card"><div class="tag">DECAY AS A TOOL</div><h3>Heat-softening of a two-way SMP snaps a tape straight and back.</h3><p>No motor, sensor or code: the material senses, remembers, decides and responds (Exp. 01).</p></div>
+  <div class="card"><div class="tag">SPATIAL VARIATION</div><h3>Grading one property 40 → 50 °C turns a switch into a growing canopy.</h3><p>Same material, same weather: the gradient alone shapes the movement (Exp. 02).</p></div>
+  <div class="card"><div class="tag">WHERE IT WORKS</div><h3>Wood works only in dry air; SMP covers ≈ 90 % of hot hours in every city that has them.</h3><p>Climate decides the material, not the other way round (Exp. 04).</p></div>
+ </div>
+ <div class="card gap" style="margin-top:16px"><div class="tag hl">LIMIT — STATED HONESTLY</div><h3>Two-way SMP is lab-proven, not yet tested outdoors at building scale. The next step is exactly that test: one 1 m strip on a roof for a full summer.</h3></div>
+</section>
+
+<!-- ============ 10 REFERENCES ============ -->
+<section id="refs" class="refs">
+ <div class="kick">11 · References</div>
+ <h2>Sources</h2>
+ <ol>
+  <li><b>Cheng, T., Tahouni, Y., Sahin, E. S., Ulrich, K., Lajewski, S., Bonten, C., Wood, D., Rühe, J., Speck, T., Menges, A. (2024).</b> Weather-responsive adaptive shading through biobased and bioinspired hygromorphic 4D-printing. <i>Nature Communications</i> 15. <a href="https://doi.org/10.1038/s41467-024-54808-8" target="_blank" rel="noopener">doi:10.1038/s41467-024-54808-8</a></li>
+  <li><b>ICD / IntCDC, University of Stuttgart (2023).</b> Solar Gate. Project page and video. <a href="https://www.icd.uni-stuttgart.de/projects/solar-gate" target="_blank" rel="noopener">icd.uni-stuttgart.de/projects/solar-gate</a></li>
+  <li><b>Menges, A., Reichert, S. (2012).</b> HygroScope — Meteorosensitive Morphology. Centre Pompidou, Paris. Video: <a href="https://vimeo.com/41075549" target="_blank" rel="noopener">vimeo.com/41075549</a></li>
+  <li><b>Chung, T., Romo-Uribe, A., Mather, P. T. (2008).</b> Two-way reversible shape memory in a semicrystalline network. <i>Macromolecules</i> 41.</li>
+  <li><b>Mather, P. T. (2018).</b> Reversible shape memory polymers exhibiting ambient actuation triggering. US Patent 10,040,909 B2. <a href="https://patents.google.com/patent/US10040909" target="_blank" rel="noopener">patents.google.com/patent/US10040909</a></li>
+  <li><b>Lee, A. J., Fernandez, J. M. (2018/19).</b> Bistable deployable composite booms. NASA Technical Reports Server, 20190000447. <a href="https://ntrs.nasa.gov/citations/20190000447" target="_blank" rel="noopener">ntrs.nasa.gov/citations/20190000447</a></li>
+  <li><b>Timoshenko, S. (1925).</b> Analysis of bi-metal thermostats. <i>J. Optical Society of America</i> 11 — bilayer curvature κ ≈ 1.5 Δε / h.</li>
+  <li><b>Climate:</b> approximate monthly climate normals (T<sub>max</sub>, T<sub>min</sub>, dew point) for 8 cities; clear-sky sun model (Meinel); wood moisture: Hailwood–Horrobin EMC (USDA Wood Handbook). Values are indicative, for comparison.</li>
+ <li><b>Parlac, V.</b> SKiN — responsive surface with spatially varied material behaviour. Building Dynamics. <a href="http://buildingdynamics.org" target="_blank" rel="noopener">buildingdynamics.org</a></li>
+ </ol>
+</section>
+<footer>Material Fields · Parametric Proto-Twin · ID 452 · Midterm · interactive model — values are simulated and indicative</footer>
+<script>
+"use strict";
+/* ================= MODEL ================= */
+const D2R=Math.PI/180, $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+/* approximate monthly normals [Tmax, Tmin, dew point] for Jan/Apr/Jul/Oct — indicative */
+const LOCS={
+ ank:{name:'Ankara',lat:39.9,cl:'semi-arid continental',a:{1:[4,-4,-5],4:[17,5,1],7:[30,16,8],10:[20,7,4]}},
+ ist:{name:'Istanbul',lat:41.0,cl:'humid coastal',a:{1:[9,3,2],4:[16,8,7],7:[28,20,17],10:[20,13,11]}},
+ ant:{name:'Antalya',lat:36.9,cl:'hot Mediterranean',a:{1:[15,6,5],4:[21,10,9],7:[34,23,19],10:[27,15,13]}},
+ mad:{name:'Madrid',lat:40.4,cl:'semi-arid continental',a:{1:[10,3,1],4:[18,7,4],7:[33,19,9],10:[20,10,8]}},
+ phx:{name:'Phoenix',lat:33.4,cl:'hot desert',a:{1:[19,7,0],4:[29,15,0],7:[41,29,13],10:[31,18,4]}},
+ dxb:{name:'Dubai',lat:25.2,cl:'hot humid desert',a:{1:[24,15,12],4:[33,21,14],7:[41,31,25],10:[36,25,20]}},
+ sin:{name:'Singapore',lat:1.35,cl:'tropical',a:{1:[30,24,23],4:[32,25,24],7:[31,25,23],10:[31,25,24]}},
+ lon:{name:'London',lat:51.5,cl:'temperate oceanic',a:{1:[8,2,2],4:[15,6,4],7:[24,14,12],10:[16,9,9]}},
+};
+const CITY_IDS=Object.keys(LOCS);
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DOY=[17,47,75,105,135,162,198,228,258,288,318,344];
+function locClim(loc,m){ const A=LOCS[loc].a,ks=[1,4,7,10]; let lo=ks.filter(k=>k<=m).pop(); if(lo===undefined) lo=10; let hi=ks.find(k=>k>m); if(hi===undefined) hi=1;
+  const span=((hi-lo+12)%12)||12, f=((m-lo+12)%12)/span; return A[lo].map((v,i)=>v+(A[hi][i]-v)*f); }
+function es(T){ return 6.112*Math.exp(17.62*T/(243.12+T)); }
+function emc(rh,T){ T=Math.max(0,T); const h=Math.min(Math.max(rh,0),98)/100;
+  const W=349+1.29*T+0.0135*T*T,K=0.805+0.000736*T-0.00000273*T*T,K1=6.27-0.00938*T-0.000303*T*T,K2=1.91+0.0407*T-0.000293*T*T;
+  return 1800/W*(K*h/(1-K*h)+(K1*K*h+2*K1*K2*K*K*h*h)/(1+K1*K*h+K1*K2*K*K*h*h)); }
+/* passing clouds: deterministic flicker of direct sun */
+function cloudF(t){ const a=Math.sin(t*2*Math.PI/0.9+1.3)+Math.sin(t*2*Math.PI/0.37+0.4)*0.8+Math.sin(t*2*Math.PI/2.3)*0.6; return a>1.1?0.6:1; }
+function env(t,month,loc,cloud){
+  const [Tmax,Tmin,Td]=locClim(loc,month), T=(Tmax+Tmin)/2+(Tmax-Tmin)/2*Math.cos(2*Math.PI*(t-15)/24), rh=Math.min(98,100*es(Math.min(Td,T))/es(T));
+  const lat=LOCS[loc].lat*D2R, doy=DOY[month-1], dec=23.45*D2R*Math.sin(2*Math.PI*(284+doy)/365), H=((((t%24)+24)%24)-12)*15*D2R;
+  const alt=Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(H));
+  const az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(lat)-Math.tan(dec)*Math.cos(lat));
+  let dni=0; if(alt>0.01){ const am=Math.min(38,1/Math.sin(alt)); dni=1353*Math.pow(0.7,Math.pow(am,0.678)); }
+  const cf=cloud?cloudF(t):1; dni*=cf;
+  const dif=alt>0?0.1*1353*Math.pow(0.7,Math.pow(Math.min(38,1/Math.max(0.02,Math.sin(alt))),0.678))*(cloud&&cf<1?1.6:1):0;
+  const ghi=dni*Math.max(0,Math.sin(alt))+dif;
+  return {t,T,rh,alt,az,dni,ghi,dif,Ts:T+0.6*ghi/17,mc:emc(rh,T),cf}; }
+/* switch materials */
+const MATS={
+ smp:{name:'Two-way SMP',long:'Two-way shape-memory polymer film',sig:'heat',tau:0.1,open:45,band:3,fld:5,unit:'°C',sname:'surface temperature',ready:2,readyT:'lab-proven · not yet outdoors',col:'#ff6a2b'},
+ wood:{name:'Wood veneer',long:'Maple veneer hygromorph layer',sig:'hum',tau:1.0,open:8.5,band:1.5,fld:1.0,unit:'% MC',sname:'wood moisture',ready:3,readyT:'built &amp; tested (HygroScope, Solar Gate)',col:'#6fe3ff'},
+ sma:{name:'SMA wire',long:'Shape-memory alloy wire composite',sig:'heat',tau:0.03,open:65,band:5,fld:5,unit:'°C',sname:'surface temperature',ready:3,readyT:'installations (Air Flow(er))',col:'#ffd23f'},
+};
+const MAT_IDS=Object.keys(MATS);
+/* design state */
+const P={loc:'ank',month:7,mat:'smp',grad:60,thrShift:0,band:null,L:2.5,cloud:false};
+const bandOf=(m,p)=>p&&p.band!=null?p.band:m.band;
+/* pavilion: beam along x (E–W), strips cantilever to ±z (N/S, +z = south) */
+const NS=22, PITCH=0.34, SPY=2.7, SW=0.30, ELS=[];
+for(const s of [1,-1]) for(let i=0;i<NS;i++){ const u=(i-(NS-1)/2)/((NS-1)/2); ELS.push({s,i,u,x:u*((NS-1)/2)*PITCH}); }
+const NE=ELS.length, XMAX=((NS-1)/2)*PITCH+0.35;
+const stim=(e,m)=>m.sig==='hum'?e.mc:e.Ts;
+/* spatial property variation: centre strips switch first, edges later */
+function thrOf(el,m,p){ const g=(p.grad/100)*m.fld*(2*Math.abs(el.u)-1); return m.open+(p.thrShift||0)*(m.sig==='hum'?0.2:1)+(m.sig==='hum'?-g:g); }
+function initState(e,m){ return ELS.map(()=>({d:stim(e,m),open:0,ex:0,tog:0})); }
+function stepState(S,e,dt,m,p){ const k=1-Math.exp(-dt/m.tau), kr=1-Math.exp(-dt/0.05), band=bandOf(m,p);
+  for(let i=0;i<NE;i++){ const s=S[i], el=ELS[i]; s.d+=(stim(e,m)-s.d)*k; const th=thrOf(el,m,p), o0=s.open;
+    if(m.sig==='hum'){ if(s.d<=th) s.open=1; else if(s.d>=th+band) s.open=0; }
+    else { if(s.d>=th) s.open=1; else if(s.d<=th-band) s.open=0; }
+    if(s.open!==o0) s.tog++;
+    s.ex+=(s.open-s.ex)*kr; } }
+function sunDir(e){ return [-Math.sin(e.az)*Math.cos(e.alt), Math.sin(e.alt), Math.cos(e.az)*Math.cos(e.alt)]; }
+function stripRects(S,L){ const R=[]; for(let i=0;i<NE;i++){ const el=ELS[i], l=S[i].ex*L; if(l<0.03) continue; const z0=el.s*0.2, z1=el.s*(0.2+l); R.push([el.x-SW/2,Math.min(z0,z1),el.x+SW/2,Math.max(z0,z1)]); } R.push([-XMAX,-0.2,XMAX,0.2]); return R; }
+function shadedAt(x,z,S,e,L,h){ if(e.alt<=0.02) return true; const d=sunDir(e), H=(SPY+0.12)-(h||0), px=x+d[0]/d[1]*H, pz=z+d[2]/d[1]*H; for(const r of stripRects(S,L)) if(px>=r[0]&&px<=r[2]&&pz>=r[1]&&pz<=r[3]) return true; return false; }
+function shadeArea(S,e,L){ if(e.alt<=0.02) return 0; let c=0; const nx=30,nz=24; for(let a=0;a<nx;a++) for(let b=0;b<nz;b++){ const x=-5+(a+.5)/nx*10, z=-4+(b+.5)/nz*8; if(shadedAt(x,z,S,e,L,0)) c++; } return c/(nx*nz)*80; }
+/* one simulated day (after 2-day spin-up) */
+function dayRun(loc,month,mat,p,step){ step=step||0.05; const m=MATS[mat]; let S=initState(env(0,month,loc,p.cloud),m); const out=[];
+  for(let t=0;t<=72+1e-9;t+=step){ const e=env(t,month,loc,p.cloud); if(t>=48&&Math.abs(t-48)<1e-9) S.forEach(s=>s.tog=0); stepState(S,e,step,m,p);
+    if(t>=48) out.push({t:t-48,e,ex:S.map(q=>q.ex),open:S.map(q=>q.open),d:S.map(q=>q.d),out:S.reduce((a,q)=>a+q.ex,0)/NE}); }
+  return {out,S}; }
+/* coverage: share of hot sunny hours when the canopy is out */
+function coverage(loc,mat,p){ const m=MATS[mat]; let need=0,cov=0; const mh=[];
+  for(let mo=1;mo<=12;mo++){ const dt=0.25; let S=initState(env(0,mo,loc,p.cloud),m); let n=0,c=0;
+    for(let t=0;t<72;t+=dt){ const e=env(t,mo,loc,p.cloud); stepState(S,e,dt,m,p); if(t<48) continue; const nd=e.T>=26&&e.ghi>=300; if(nd){ n++; c+=S.reduce((a,q)=>a+q.open,0)/NE; } }
+    mh.push([n*dt,c*dt]); need+=n; cov+=c; }
+  return {pct:need?cov/need:null,needH:need*0.25*30.4,mh}; }
+/* possibility classes */
+const CLS=[
+ {k:'rolled',n:'Stays rolled',d:'never reaches its threshold',c:'#2b1a45'},
+ {k:'partial',n:'Partial field',d:'only the low-threshold strips open',c:'#9b1d6e'},
+ {k:'cycle',n:'Daily cycle — target',d:'grows by day, rolls back by evening',c:'#ff7a1f'},
+ {k:'chatter',n:'Chatter',d:'flips again and again (memory too small)',c:'#ffd34a'},
+ {k:'stuck',n:'Stuck out',d:'never cools enough to roll back',c:'#fff3d0'},
+];
+function classify(loc,month,mat,p){ const m=MATS[mat], dt=0.1; let S=initState(env(0,month,loc,p.cloud),m); let ever=new Array(NE).fill(0), night=0;
+  for(let t=0;t<72;t+=dt){ const e=env(t,month,loc,p.cloud); if(Math.abs(t-48)<dt/2) S.forEach(s=>s.tog=0); stepState(S,e,dt,m,p); if(t>=48){ S.forEach((s,i)=>{ if(s.open) ever[i]=1; }); if(Math.abs(t-48-3)<dt/2) night=S.reduce((a,q)=>a+q.open,0)/NE; } }
+  const F=ever.reduce((a,b)=>a+b,0)/NE, tog=S.reduce((a,q)=>a+q.tog,0)/Math.max(1,ever.reduce((a,b)=>a+b,0));
+  if(F===0) return 0; if(night>0.5) return 4; if(tog>4.5) return 3; if(F<0.9) return 1; return 2; }
+/* scale-up structural lab */
+const G=9.81, WINDP=61, EP=20e9, RHOP=1900;
+const LMAT={smp:{sigma:2e6,rho:1000,tm:'A',A:1.3e-7,sig:'heat',note:'recovery stress 1–3 MPa (literature range)'},
+  wood:{sigma:3e7,rho:650,tm:'D',D:4e-10,sig:'hum',note:'E⊥ ≈ 1 GPa × 3 % swelling (assumed)'},
+  sma:{sigma:1e7,rho:6500,tm:'A',A:4e-6,sig:'heat',note:'50–200 MPa × 10 % wire fraction (assumed)'}};
+const LTESTS=[['sw','Snaps the tape','active-layer moment ÷ moment to flatten the curved section'],['so','Stands out','tip sag ≤ 5 % of length under self-weight'],['co','Rolls up small','diameter of the stowed coil'],['ti','Reacts in time','heat ≤ 15 min · moisture ≤ 2 h'],['wi','Survives 10 m/s wind','stress in the tape ÷ allowable (0.5 % strain)'],['ev','Tested at this scale?','tape booms: yes · climate trigger: not yet']];
+const LP={m:'smp',b:0.3,f:60,tp:0.6,ta:1.4,L:2.5};
+function labEval(lp){ const m=LMAT[lp.m], b=lp.b, f=lp.f/1000, tp=lp.tp/1000, ta=lp.ta/1000, L=lp.L;
+  const Rc=b*b/(8*f), Ma=m.sigma*ta*(tp+ta)/2, Mr=0.5*EP*tp*tp*tp/(12*Rc), idx=Ma/Mr;
+  const I=0.089*tp*b*f*f, q=G*(RHOP*tp+m.rho*ta)*b, sag=q*L*L*L/(8*EP*I);
+  const t=m.tm==='D'?ta*ta/(4*m.D):ta*ta/m.A; const Mw=WINDP*b*L*L/2, sigw=Mw*(2*f/3)/I, wr=sigw/(0.005*EP);
+  const r={Rc,idx,sag,t,wr,I};
+  r.sw={v:idx>=2?2:idx>=1?1:0,txt:`× ${idx<10?idx.toFixed(1):Math.round(idx)}`};
+  r.so={v:sag<=0.05?2:sag<=0.15?1:0,txt:`${(sag*100).toFixed(sag<0.1?1:0)} % sag`};
+  r.co={v:2*Rc<=0.4?2:2*Rc<=0.8?1:0,txt:`Ø ${(2*Rc*100).toFixed(0)} cm`};
+  const lim=m.sig==='hum'?[7200,21600]:[900,3600]; r.ti={v:t<=lim[0]?2:t<=lim[1]?1:0,txt:t<120?Math.round(t)+' s':t<7200?Math.round(t/60)+' min':(t/3600).toFixed(1)+' h'};
+  r.wi={v:wr<=0.5?2:wr<=1?1:0,txt:`${(wr*100).toFixed(0)} % of limit`};
+  r.ev={v:1,txt:L<=3?'partly':'no'};
+  r.all=Math.min(...LTESTS.map(x=>r[x[0]].v)); return r; }
+</script>
+<script>
+"use strict";
+/* ================= 2D KIT ================= */
+const MONO='ui-monospace,Menlo,Consolas,monospace';
+function prep(cv){ const w=cv.clientWidth,h=cv.clientHeight; if(!w||!h) return null; const pr=Math.min(2,devicePixelRatio||1); if(cv.width!==Math.round(w*pr)||cv.height!==Math.round(h*pr)){cv.width=Math.round(w*pr);cv.height=Math.round(h*pr);} const c=cv.getContext('2d'); c.setTransform(pr,0,0,pr,0,0); c.clearRect(0,0,w,h); c.lineCap='round'; c.lineJoin='round'; return {c,w,h}; }
+const WH='#fff4ec', WH2='rgba(255,236,224,.58)', WH3='rgba(255,220,200,.16)', OR='#ff6a2b', YE='#ffd23f', CY='#6fe3ff', OK='#7dffa8', BAD='#ff8a8a', WARN='#ffcf5a';
+const IB=[[0,[11,4,32]],[.18,[59,10,107]],[.38,[155,29,110]],[.56,[226,66,28]],[.72,[255,140,26]],[.87,[255,211,74]],[1,[255,247,214]]];
+function ibRGB(x){ x=clamp(x,0,1); let i=0; while(i<IB.length-2&&x>IB[i+1][0]) i++; const [x0,c0]=IB[i],[x1,c1]=IB[i+1], t=(x-x0)/(x1-x0); return c0.map((v,k)=>v+(c1[k]-v)*t); }
+function ironbow(x,a=1){ const c=ibRGB(x); return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`; }
+const tsN=v=>(v-20)/55;
+function L(c,pts,col=WH,w=1.2,dash){ if(pts.length<2) return; c.save(); c.strokeStyle=col; c.lineWidth=w; c.setLineDash(dash||[]); c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.stroke(); c.restore(); }
+function T(c,t,x,y,col=WH2,al='left',bl='middle',sz=11,bold){ c.font=(bold?'600 ':'')+sz+'px '+MONO; c.fillStyle=col; c.textAlign=al; c.textBaseline=bl; c.fillText(t,x,y); }
+function R(c,x,y,w,h,fill,stroke,lw=1){ if(fill){ c.fillStyle=fill; c.fillRect(x,y,w,h);} if(stroke){ c.strokeStyle=stroke; c.lineWidth=lw; c.strokeRect(x+.5,y+.5,w,h);} }
+function hatch(c,x,y,w,h,col=WH3,s=7){ c.save(); c.beginPath(); c.rect(x,y,w,h); c.clip(); c.strokeStyle=col; c.lineWidth=1; for(let k=-h;k<w;k+=s){ c.beginPath(); c.moveTo(x+k,y+h); c.lineTo(x+k+h,y); c.stroke(); } c.restore(); }
+function arrow(c,a,b,col=WH2,w=1.2){ L(c,[a,b],col,w); const an=Math.atan2(b[1]-a[1],b[0]-a[0]); L(c,[[b[0]-8*Math.cos(an-0.4),b[1]-8*Math.sin(an-0.4)],b,[b[0]-8*Math.cos(an+0.4),b[1]-8*Math.sin(an+0.4)]],col,w); }
+/* a strip as a curve of length Lpx and curvature k (px^-1); spirals inward when rolled */
+function strip2D(c,x,y,a0,sg,Lpx,k,col,lw=5){ const N=160; let th=0,p=[x,y]; const pts=[p.slice()]; const ds=Lpx/N;
+  for(let i=0;i<N;i++){ const kk=k*(1+0.12*th/(2*Math.PI)); th+=kk*ds; const an=a0+sg*th; p=[p[0]+Math.cos(an)*ds,p[1]+Math.sin(an)*ds]; pts.push(p); }
+  c.save(); c.globalAlpha=0.22; L(c,pts,col,lw*2.6); c.restore(); L(c,pts,col,lw); return pts; }
+function person(c,x,y,s,col=WH2){ const h=1.75*s; L(c,[[x,y],[x,y-h*0.52]],col,1.2); L(c,[[x,y-h*0.52],[x-h*0.1,y]],col,1.2); L(c,[[x,y-h*0.52],[x,y-h*0.86]],col,1.2); L(c,[[x-h*0.14,y-h*0.74],[x+h*0.14,y-h*0.74]],col,1.2); c.strokeStyle=col; c.lineWidth=1.2; c.beginPath(); c.arc(x,y-h*0.93,h*0.07,0,7); c.stroke(); }
+const fmtH=h=>{ h=((h%24)+24)%24; const H=Math.floor(h), M=Math.floor((h-H)*60); return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0'); };
+const sval=(m,v)=>m.sig==='hum'?v.toFixed(1)+' % MC':v.toFixed(1)+' °C';
+function seg(host,ids,labels,cur,on){ host.innerHTML=ids.map((id,i)=>`<button data-v="${id}" class="${id===cur?'on':''}">${labels[i]}</button>`).join(''); host.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; host.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); on(b.dataset.v); }; }
+const fillSel=(sel,ids,lab,cur)=>{ sel.innerHTML=ids.map((id,i)=>`<option value="${id}" ${String(id)===String(cur)?'selected':''}>${lab[i]}</option>`).join(''); };
+
+/* ================= HERO (interactive section, Ankara · July) ================= */
+let heroRun=null, heroHour=null;
+function heroDraw(now){ if(!heroRun) heroRun=dayRun('ank',7,'smp',{grad:60,thrShift:0,band:null,cloud:false},0.05).out;
+  const hr=heroHour!=null?heroHour:5+15*(0.5-0.5*Math.cos(now*0.22)), o=heroRun[Math.round(clamp(hr,0,23.9)/0.05)], e=o.e;
+  const W=1200, gy=318, M=88, H=2.9*M, by=gy-H, cx=600;
+  let ls=0,ln=0,ns=0,nn=0; ELS.forEach((el,i)=>{ if(el.s>0){ls+=o.ex[i];ns++;} else {ln+=o.ex[i];nn++;} }); ls/=ns; ln/=nn;
+  const Ls=ls*2.5*M, Ln=ln*2.5*M, Ts=e.Ts, dn=e.alt>0.02, d=sunDir(e), cs=ironbow(tsN(Ts));
+  let o_=`<defs><filter id="hglow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   <linearGradient id="hot" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="${ironbow(0.62+0.3*e.ghi/1000)}" stop-opacity="${dn?0.55:0}"/><stop offset="1" stop-color="#e2421c" stop-opacity="0"/></linearGradient>
+   <linearGradient id="cool" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#3b0a6b" stop-opacity=".75"/><stop offset="1" stop-color="#3b0a6b" stop-opacity="0"/></linearGradient></defs>`;
+  // sun
+  if(dn){ const pz=d[2],py=d[1],l=Math.hypot(pz,py), sx=cx+430*pz/l, sy=gy-40-300*py/l; o_+=`<circle cx="${sx}" cy="${sy}" r="22" fill="#ffd34a" filter="url(#hglow)"/><line x1="${sx}" y1="${sy}" x2="${cx+(sx-cx)*0.25}" y2="${by+(sy-by)*0.25}" stroke="#ffd34a" stroke-opacity=".25" stroke-dasharray="4 6"/>`; }
+  // ground: hot where sunlit, cool in shade
+  const sh=dn?-(H/M)*d[2]/Math.max(0.05,d[1])*M:0, a0=cx-0.2*M-Ln+sh, a1=cx+0.2*M+Ls+sh;
+  o_+=`<rect x="80" y="${gy-150}" width="${W-160}" height="150" fill="url(#hot)"/>`;
+  if(dn) o_+=`<rect x="${Math.max(80,a0)}" y="${gy-150}" width="${Math.max(0,Math.min(W-80,a1)-Math.max(80,a0))}" height="150" fill="url(#cool)"/>`;
+  o_+=`<rect x="80" y="${gy}" width="${W-160}" height="10" fill="${dn?ironbow(0.55+0.35*e.ghi/1000):'#2b1a45'}"/>`;
+  if(dn) o_+=`<rect x="${Math.max(80,a0)}" y="${gy}" width="${Math.max(0,Math.min(W-80,a1)-Math.max(80,a0))}" height="10" fill="#3b0a6b"/><text x="${(Math.max(80,a0)+Math.min(W-80,a1))/2}" y="${gy+30}" fill="#c9a6ff" font-family="${MONO}" font-size="12" text-anchor="middle">SHADE ${((a1-a0)/M).toFixed(1)} m</text>`;
+  // column + beam
+  o_+=`<line x1="${cx}" y1="${gy}" x2="${cx}" y2="${by+16}" stroke="#fff4ec" stroke-width="5"/><rect x="${cx-0.2*M}" y="${by}" width="${0.4*M}" height="${0.2*M}" fill="#1a0f20" stroke="#fff4ec" stroke-width="1.5"/>`;
+  // strips with glow, colour = surface temperature
+  const sy=by-3, rS=5+16*(1-ls), rN=5+16*(1-ln);
+  o_+=`<g filter="url(#hglow)" stroke="${cs}" stroke-width="6" fill="none" stroke-linecap="round"><line x1="${cx+0.2*M}" y1="${sy}" x2="${cx+0.2*M+Ls}" y2="${sy}"/><line x1="${cx-0.2*M}" y1="${sy}" x2="${cx-0.2*M-Ln}" y2="${sy}"/><circle cx="${cx+0.2*M+Ls}" cy="${sy-rS}" r="${rS}"/><circle cx="${cx-0.2*M-Ln}" cy="${sy-rN}" r="${rN}"/></g>`;
+  // people
+  for(const px of [-3.6,-1.3,1.1,3.4]){ const x=cx+px*M, h=1.75*M, inSh=dn&&x>a0&&x<a1, col=inSh?'#c9a6ff':'#fff4ec'; o_+=`<g stroke="${col}" stroke-opacity=".85" fill="none" stroke-width="1.6"><line x1="${x}" y1="${gy}" x2="${x}" y2="${gy-h*.52}"/><line x1="${x}" y1="${gy-h*.52}" x2="${x-h*.1}" y2="${gy}"/><line x1="${x}" y1="${gy-h*.52}" x2="${x}" y2="${gy-h*.86}"/><line x1="${x-h*.14}" y1="${gy-h*.74}" x2="${x+h*.14}" y2="${gy-h*.74}"/><circle cx="${x}" cy="${gy-h*.93}" r="${h*.07}"/></g>`; }
+  const out=o.out>0.5;
+  o_+=`<text x="80" y="30" fill="#fff4ec" fill-opacity=".55" font-family="${MONO}" font-size="12">SECTION N–S · ANKARA · JULY · live model</text>`;
+  o_+=`<text x="${W-80}" y="38" fill="#fff4ec" font-family="${MONO}" font-size="34" font-weight="700" text-anchor="end">${fmtH(hr)}</text>`;
+  o_+=`<text x="${W-80}" y="62" fill="${ironbow(Math.max(0.6,tsN(Ts)))}" font-family="${MONO}" font-size="13" text-anchor="end">strip surface ${Ts.toFixed(0)} °C ${Ts>=45?'≥':'<'} 45 °C → ${out?'OUT':'ROLLED'}</text>`;
+  o_+=`<text x="${cx}" y="${gy+50}" fill="#fff4ec" fill-opacity=".45" font-family="${MONO}" font-size="12" text-anchor="middle">◂ move across the drawing to move the sun ▸</text>`;
+  $('#heroSvg').innerHTML=o_; }
+function heroInit(){ const sv=$('#heroSvg'); const mv=e=>{ const r=sv.getBoundingClientRect(); heroHour=5+15*clamp((e.clientX-r.left)/r.width,0,1); }; sv.addEventListener('pointermove',mv); sv.addEventListener('pointerdown',mv); sv.addEventListener('pointerleave',()=>heroHour=null); }
+
+/* ================= HEAT BACKGROUND (scroll = one day) ================= */
+const mixC=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+let heatP=-1;
+function heatBg(now){ const D=document.documentElement, p=clamp(scrollY/Math.max(1,D.scrollHeight-innerHeight),0,1), k=Math.sin(Math.PI*p);
+  if(Math.abs(p-heatP)>0.002){ heatP=p; const base=p<0.5?mixC([18,11,34],[40,14,12],k):mixC([23,10,36],[40,14,12],k), x=8+84*p;
+    $('#heat').style.background=`radial-gradient(ellipse 75% 60% at ${x}% -12%, rgba(255,${Math.round(100+90*k)},40,${(0.12+0.3*k).toFixed(3)}), transparent 70%), radial-gradient(ellipse 60% 50% at ${100-x}% 112%, rgba(155,29,110,${(0.10+0.12*(1-k)).toFixed(3)}), transparent 70%), rgb(${base})`;
+    if(heroRun){ const hr=6+12*p, o=heroRun[Math.round(hr/0.05)], f=clamp(tsN(o.e.Ts),0,1); $('#therm i').style.bottom=(f*100)+'%'; $('#therm span').style.bottom=(f*100)+'%'; $('#therm span').innerHTML=`${fmtH(hr)}<br>${o.e.Ts.toFixed(0)} °C`; } }
+  const cv=$('#heatcv'), c=cv.getContext('2d'); c.clearRect(0,0,64,36); const t=now/1000;
+  for(let i=0;i<6;i++){ const bx=32+26*Math.sin(t*0.07*(i+1)+i*1.7), byy=18+14*Math.cos(t*0.05*(i+2)+i), r=10+6*Math.sin(t*0.1+i), g=c.createRadialGradient(bx,byy,0,bx,byy,r); g.addColorStop(0,ironbow(0.25+0.55*k*(0.6+0.4*Math.sin(i+t*0.2)),0.5)); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(0,0,64,36); } }
+
+/* reference figures (diagrams, clearly labelled) */
+function figSG(){ let o='<rect width="400" height="260" fill="#120a18"/>'; o+='<text x="16" y="24" fill="#e9f2ff" fill-opacity=".6" font-family="'+MONO+'" font-size="11">SKYLIGHT · SECTION</text>';
+  o+='<line x1="20" y1="200" x2="380" y2="200" stroke="#e9f2ff" stroke-opacity=".5"/>';
+  for(let i=0;i<9;i++){ const x=40+i*38, open=i<4; if(open) o+=`<path d="M${x},150 q14,-4 18,-30" fill="none" stroke="#6fe3ff" stroke-width="4" stroke-linecap="round"/>`; else o+=`<line x1="${x}" y1="150" x2="${x+34}" y2="150" stroke="#6fe3ff" stroke-width="4" stroke-linecap="round"/>`; }
+  o+='<line x1="30" y1="150" x2="380" y2="150" stroke="#e9f2ff" stroke-opacity=".25" stroke-dasharray="3 4"/>';
+  o+='<text x="40" y="100" fill="#6fe3ff" font-family="'+MONO+'" font-size="11">humid → curl open</text><text x="210" y="130" fill="#6fe3ff" font-family="'+MONO+'" font-size="11">dry → flat / shade</text>';
+  o+='<text x="16" y="230" fill="#e9f2ff" fill-opacity=".5" font-family="'+MONO+'" font-size="10">cellulose bilayer · active + passive · no energy input</text>'; return o; }
+function figHS(){ let o='<rect width="400" height="260" fill="#120a18"/>'; o+='<text x="16" y="24" fill="#e9f2ff" fill-opacity=".6" font-family="'+MONO+'" font-size="11">SURFACE · ELEVATION</text>';
+  for(let r=0;r<5;r++) for(let q=0;q<9;q++){ const cx=40+q*40+(r%2)*20, cy=60+r*34, a=0.5+0.5*Math.sin(q*0.7+r*0.9); o+=`<polygon points="${cx},${cy-15} ${cx+17},${cy} ${cx},${cy+15} ${cx-17},${cy}" fill="none" stroke="#e9f2ff" stroke-opacity=".35"/><polygon points="${cx},${cy-12*a} ${cx+14*a},${cy} ${cx},${cy+12*a} ${cx-14*a},${cy}" fill="#6fe3ff" fill-opacity="${0.15+0.5*a}"/>`; }
+  o+='<text x="16" y="222" fill="#e9f2ff" fill-opacity=".5" font-family="'+MONO+'" font-size="10">aperture opens with RH · varies with fibre / ratio / geometry</text>'; return o; }
+
+/* ================= LAB A · bench ================= */
+const A={mat:'smp',s:30,ex:0,open:0,auto:false,t:0};
+const aRange=m=>m.sig==='hum'?[4,20]:[20,70];
+function aStim(){ const m=MATS[A.mat],[a,b]=aRange(m); return a+(b-a)*A.s/100; }
+function aStep(dt){ const m=MATS[A.mat], v=aStim(), th=m.open, bd=m.band;
+  if(m.sig==='hum'){ if(v<=th) A.open=1; else if(v>=th+bd) A.open=0; } else { if(v>=th) A.open=1; else if(v<=th-bd) A.open=0; }
+  A.ex+=(A.open-A.ex)*(1-Math.exp(-dt*3)); }
+function drawA(){ const P_=prep($('#cvA')); if(!P_) return; const {c,w,h}=P_, m=MATS[A.mat], col=m.col, v=aStim();
+  const narrow=w<620;
+  // exploded layer stack (left)
+  const lx=narrow?16:24, ly=40, lw=narrow?w-32:Math.min(250,w*0.32);
+  T(c,'EXPLODED LAYERS · 1 STRIP',lx,22,WH2,'left','middle',11);
+  const layers=[['Top coat · dark, absorbs sun','rgba(20,30,40,.9)',WH2],[m.long,col,col],['Bistable GFRP tape · curved ⌒','rgba(233,242,255,.25)',WH]];
+  const stackH=narrow?120:190;
+  layers.forEach((Ly,i)=>{ const y=ly+i*(stackH/3)+8; c.save(); c.translate(lx,y); c.transform(1,0,-0.5,0.5,0,0); R(c,24,0,lw-30,32,Ly[1]+'',Ly[2],1.2); c.restore(); T(c,Ly[0],lx+lw-36,y+30,Ly[2],'right','middle',10.5); });
+  if(!narrow){ T(c,'NOT INSIDE',lx,ly+stackH+28,OR,'left','middle',11,true); ['motor','sensor','wire','battery','hinge','software'].forEach((s,i)=>{ const x=lx+(i%3)*80, y=ly+stackH+50+Math.floor(i/3)*22; T(c,s,x,y,WH2,'left','middle',11); L(c,[[x-2,y],[x+c.measureText(s).width+2,y]],OR,1.4); }); }
+  // specimen elevation (right)
+  const ox=narrow?w*0.5:w*0.42, oy=narrow?h-150:h*0.42, Lpx=narrow?w*0.42:w*0.48;
+  R(c,ox-30,oy-14,30,28,'rgba(233,242,255,.08)',WH2,1); hatch(c,ox-30,oy-14,30,28); T(c,'beam',ox-15,oy+26,WH2,'center','middle',10);
+  const k=(1-A.ex)*(5.2*Math.PI/Lpx)+0.00003; strip2D(c,ox,oy,0,-1,Lpx,k,col,narrow?4:6);
+  // dim
+  if(A.ex>0.8){ L(c,[[ox,oy+34],[ox+Lpx,oy+34]],WH3,1); T(c,'2.5 m · self-supporting',ox+Lpx/2,oy+46,WH2,'center','middle',10.5); }
+  // cross section insert
+  const cx=narrow?w-80:w-90, cy=narrow?oy-90:oy+110; T(c,'SECTION',cx,cy-34,WH2,'center','middle',10);
+  const sb=narrow?50:70, f=(A.ex>0.5?1:0.15)*14; c.save(); c.strokeStyle=col; c.lineWidth=3; c.beginPath(); c.moveTo(cx-sb/2,cy); c.quadraticCurveTo(cx,cy-2*f,cx+sb/2,cy); c.stroke(); c.restore();
+  T(c,A.ex>0.5?'curved = stiff':'flattened = flexible',cx,cy+16,WH2,'center','middle',10);
+  // gauge
+  const gx=narrow?16:ox, gy=narrow?h-50:h-70, gw=narrow?w-32:w-ox-30, [ra,rb]=aRange(m), X=val=>gx+gw*(val-ra)/(rb-ra);
+  L(c,[[gx,gy],[gx+gw,gy]],WH3,6); const th=m.open, th2=m.sig==='hum'?th+m.band:th-m.band;
+  R(c,Math.min(X(th),X(th2)),gy-3,Math.abs(X(th)-X(th2)),6,'rgba(255,210,63,.35)');
+  L(c,[[X(th),gy-10],[X(th),gy+10]],YE,2); T(c,'threshold '+sval(m,th),X(th),gy-18,YE,'center','middle',10.5);
+  c.fillStyle=col; c.beginPath(); c.arc(X(v),gy,7,0,7); c.fill(); T(c,m.sname+' '+sval(m,v),X(v),gy+22,WH,'center','middle',11,true);
+  const st=A.ex>0.5?'OUT · horizontal':'ROLLED'; T(c,st,ox+(narrow?0:Lpx/2),narrow?oy-60:oy-70,A.ex>0.5?col:WH2,narrow?'left':'center','middle',18,true);
+}
+function drawA2(){ const P_=prep($('#cvA2')); if(!P_) return; const {c,w,h}=P_, m=MATS[A.mat], [ra,rb]=aRange(m), pad=56, X=v=>pad+(w-pad-10)*(v-ra)/(rb-ra), Y0=h-30, Y1=26, v=aStim();
+  L(c,[[pad,Y0],[w-10,Y0]],WH3,1); L(c,[[pad,Y0],[pad,Y1-8]],WH3,1); T(c,'out',pad-6,Y1,WH2,'right'); T(c,'rolled',pad-6,Y0,WH2,'right'); T(c,m.sname+' →',w-10,h-10,WH2,'right');
+  const th=m.open, bd=m.band;
+  if(m.sig==='heat'){ L(c,[[X(ra),Y0],[X(th),Y0],[X(th),Y1],[X(rb),Y1]],m.col,2); L(c,[[X(rb),Y1+3],[X(th-bd),Y1+3],[X(th-bd),Y0-3],[X(ra),Y0-3]],WH2,1.4,[4,3]); T(c,'heating',X(th)+6,Y0-10,m.col,'left'); T(c,'cooling',X(th-bd)-6,Y1+16,WH2,'right'); }
+  else { L(c,[[X(rb),Y0],[X(th),Y0],[X(th),Y1],[X(ra),Y1]],m.col,2); L(c,[[X(ra),Y1+3],[X(th+bd),Y1+3],[X(th+bd),Y0-3],[X(rb),Y0-3]],WH2,1.4,[4,3]); T(c,'drying',X(th)-6,Y0-10,m.col,'right'); T(c,'wetting',X(th+bd)+6,Y1+16,WH2,'left'); }
+  const yy=Y0+(Y1-Y0)*A.ex; c.fillStyle='#fff'; c.beginPath(); c.arc(X(v),yy,5,0,7); c.fill(); }
+function infoA(){ const m=MATS[A.mat], lm=LMAT[A.mat], r=labEval({...LP,m:A.mat});
+  $('#aInfo').innerHTML=`<div class="tag">Specimen · ${m.name}</div><h3 style="margin-top:6px">${m.long}</h3>
+  <table><tr><td>Responds to</td><td class="num">${m.sname}</td></tr><tr><td>Threshold</td><td class="num">${sval(m,m.open)}</td></tr><tr><td>Memory band</td><td class="num">${m.band} ${m.unit}</td></tr><tr><td>Layer response</td><td class="num">${r.ti.txt}</td></tr><tr><td>Actuation stress</td><td class="num">${lm.note}</td></tr></table>
+  <p style="margin-top:10px"><span class="ready ${m.ready===3?'r3':'r2'}"><i></i>${m.readyT}</span></p>`; }
+
+/* ================= LAB B · one day ================= */
+const B={loc:'ank',month:7,mat:'smp',grad:60,hx:null,_k:'',_r:null};
+function drawB(){ const P_=prep($('#cvB')); if(!P_) return; const {c,w,h}=P_, m=MATS[B.mat], p={grad:B.grad,thrShift:0,band:null,cloud:false}, key=[B.loc,B.month,B.mat,B.grad].join(); if(B._k!==key){ B._k=key; B._r=dayRun(B.loc,B.month,B.mat,p,0.1).out; } const run=B._r;
+  const pl=46, pr=16, X=t=>pl+(w-pl-pr)*t/24, y0=24, h1=(h-80)*0.6, y1=y0+h1, y2=y1+34, h2=h-y2-30;
+  for(let t=0;t<=24;t+=3){ L(c,[[X(t),y0],[X(t),y2+h2]],WH3,1,[2,4]); T(c,fmtH(t),X(t),h-12,WH2,'center'); }
+  // stimulus panel
+  const vals=run.map(o=>stim(o.e,m)), air=run.map(o=>m.sig==='hum'?o.e.rh/5:o.e.T);
+  let lo=Math.min(...vals,...air), hi=Math.max(...vals,...air,m.open+m.fld+1); lo=Math.floor(lo-2); hi=Math.ceil(hi+2); const Y=v=>y1-(v-lo)/(hi-lo)*h1;
+  // sun
+  const gmax=1000; c.save(); c.beginPath(); c.moveTo(X(0),y1); run.forEach(o=>c.lineTo(X(o.t),y1-o.e.ghi/gmax*h1*0.9)); c.lineTo(X(24),y1); c.fillStyle='rgba(255,210,63,.08)'; c.fill(); c.restore();
+  const centre=ELS.findIndex(el=>el.s===1&&Math.abs(el.u)<0.06), edge=ELS.findIndex(el=>el.s===1&&el.i===0);
+  const thC=thrOf(ELS[centre],m,p), thE=thrOf(ELS[edge],m,p);
+  R(c,pl,Math.min(Y(thC),Y(thE)),w-pl-pr,Math.abs(Y(thC)-Y(thE))||1,'rgba(255,210,63,.10)');
+  L(c,[[pl,Y(thC)],[w-pr,Y(thC)]],YE,1.2,[6,4]); L(c,[[pl,Y(thE)],[w-pr,Y(thE)]],YE,1.2,[2,3]);
+  T(c,'centre strips '+sval(m,thC),w-pr-4,Y(thC)-9,YE,'right'); T(c,'edge strips '+sval(m,thE),w-pr-4,Y(thE)+(m.sig==='hum'?11:-9)*(thE>thC===(m.sig==='heat')?1:-1),YE,'right');
+  L(c,run.map(o=>[X(o.t),Y(m.sig==='hum'?o.e.rh/5:o.e.T)]),WH2,1.2,[3,3]);
+  c.save(); c.lineWidth=3; for(let i=1;i<run.length;i++){ const col=m.sig==='hum'?CY:ironbow(tsN(vals[i])); c.strokeStyle=col; c.beginPath(); c.moveTo(X(run[i-1].t),Y(vals[i-1])); c.lineTo(X(run[i].t),Y(vals[i])); c.stroke(); } c.restore();
+  T(c,(m.sig==='hum'?'wood moisture % MC':'strip surface °C'),pl,y0-8,m.col,'left','middle',11,true); T(c,(m.sig==='hum'?'— — air RH ÷ 5':'— — air temperature °C'),pl+190,y0-8,WH2,'left');
+  for(let v=Math.ceil(lo/5)*5;v<=hi;v+=5){ T(c,String(v),pl-6,Y(v),WH2,'right'); }
+  // canopy panel
+  T(c,'CANOPY OUT · each line = one strip (centre → edge)',pl,y2-12,WH2,'left','middle',11);
+  const Y2=f=>y2+h2-f*h2; L(c,[[pl,Y2(0)],[w-pr,Y2(0)]],WH3,1); L(c,[[pl,Y2(1)],[w-pr,Y2(1)]],WH3,1);
+  const idxs=ELS.map((el,i)=>i).filter(i=>ELS[i].s===1&&ELS[i].i>=NS/2);
+  idxs.forEach((i,k)=>{ const a=0.25+0.75*(1-k/idxs.length); L(c,run.map(o=>[X(o.t),Y2(o.ex[i]*0.92+k*0.006)]),`rgba(255,106,43,${a})`,1.2); });
+  c.save(); c.beginPath(); c.moveTo(X(0),Y2(0)); run.forEach(o=>c.lineTo(X(o.t),Y2(o.out))); c.lineTo(X(24),Y2(0)); c.fillStyle='rgba(255,106,43,.18)'; c.fill(); c.restore();
+  if(B.hx!=null){ const o=run[Math.round(clamp(B.hx,0,23.9)/0.1)], x=X(o.t); L(c,[[x,y0],[x,y2+h2]],WH,1); const v=stim(o.e,m); c.fillStyle=m.sig==='hum'?CY:ironbow(tsN(v)); c.beginPath(); c.arc(x,Y(v),5,0,7); c.fill();
+    const bx=x>w-230?x-214:x+12; R(c,bx,y0+4,200,92,'rgba(20,10,24,.92)',WH3); T(c,fmtH(o.t),bx+10,y0+20,WH,'left','middle',14,true); T(c,(m.sig==='hum'?'wood ':'surface ')+sval(m,v),bx+10,y0+40,c.fillStyle,'left'); T(c,'air '+o.e.T.toFixed(1)+' °C · RH '+Math.round(o.e.rh)+' %',bx+10,y0+56,WH2,'left'); T(c,'sun '+Math.round(o.e.ghi)+' W/m²',bx+10,y0+72,WH2,'left'); T(c,'canopy out '+Math.round(o.out*100)+' %',bx+10,y0+88,OR,'left'); }
+  // stats
+  const op=run.filter(o=>o.out>0.5), cv=coverage(B.loc,B.mat,{grad:B.grad,thrShift:0,band:null,cloud:false}), mh=cv.mh[B.month-1];
+  const st=[[op.length?fmtH(op[0].t):'—','first strips out (50 %)'],[op.length?fmtH(op[op.length-1].t):'—','rolled back'],[(op.length*0.1).toFixed(1)+' h','canopy out today'],[mh[0]?Math.round(mh[1]/mh[0]*100)+' %':'no hot hours','hot sunny hours covered']];
+  $('#bStats').innerHTML=st.map(s=>`<div class="card"><div class="mono" style="font-size:24px">${s[0]}</div><div class="tag">${s[1]}</div></div>`).join(''); }
+
+/* ================= LAB C · scale-up ================= */
+function drawC(){ const P_=prep($('#cvC')); if(!P_) return; const {c,w,h}=P_, r=labEval(LP), m=MATS[LP.m];
+  const sc=Math.min((w-120)/4.2,(h-120)/3.2), ox=60, oy=h*0.36; T(c,'ELEVATION · strip at full scale (sag × 5)',16,20,WH2);
+  R(c,ox-24,oy-12,24,24,'rgba(233,242,255,.08)',WH2); hatch(c,ox-24,oy-12,24,24);
+  const pts=[]; for(let i=0;i<=40;i++){ const x=i/40*LP.L; const yv=r.sag*LP.L*5*(x/LP.L)**2*(3-x/LP.L)/2; pts.push([ox+x*sc,oy+yv*sc]); }
+  c.save(); c.shadowColor=m.col; c.shadowBlur=8; L(c,pts,m.col,4); c.restore(); L(c,[[ox,oy],[ox+LP.L*sc,oy]],WH3,1,[4,4]);
+  T(c,`L = ${LP.L.toFixed(1)} m`,ox+LP.L*sc/2,oy-16,WH,'center'); T(c,`tip sag ${(r.sag*LP.L*1000).toFixed(0)} mm`,ox+LP.L*sc+8,pts[40][1]+4,WH2,'left');
+  // coil to scale
+  const cr=r.Rc*sc, ccx=ox+cr+10, ccy=h-40-cr; c.strokeStyle=r.co.v===2?OK:r.co.v===1?WARN:BAD; c.lineWidth=2; c.beginPath(); c.arc(ccx,ccy,cr,0,7); c.stroke();
+  T(c,`stowed coil Ø ${(2*r.Rc*100).toFixed(0)} cm`,ccx+cr+10,ccy,WH2,'left');
+  // person for scale
+  person(c,w-60,h-40,sc*1,WH2); L(c,[[16,h-40],[w-16,h-40]],WH3,1); T(c,'1.75 m',w-60,h-40-sc*1.9,WH2,'center');
+  // section
+  const sx=w-200, sy=oy+70, bw=LP.b*sc*1.2, f=LP.f/1000*sc*1.2*2; T(c,'SECTION (× 1.2)',sx,sy-f-24,WH2,'center');
+  c.strokeStyle=m.col; c.lineWidth=3; c.beginPath(); c.moveTo(sx-bw/2,sy); c.quadraticCurveTo(sx,sy-2*f,sx+bw/2,sy); c.stroke();
+  T(c,`b ${Math.round(LP.b*1000)} · f ${LP.f} mm`,sx,sy+14,WH2,'center'); }
+function testsC(){ const r=labEval(LP); $('#cTests').innerHTML=LTESTS.map(([k,n,d])=>`<div class="test s${r[k].v}"><div class="tag">${n}</div><div class="v">${r[k].txt}</div><div class="n">${d}</div></div>`).join('');
+  const pass=['sw','so','co','ti','wi'].every(k=>r[k].v===2); $('#cVerdict').innerHTML=pass?`<b class="hg">Structurally feasible.</b> <span style="color:var(--dim)">Remaining unknown is research, not engineering: nobody has yet let the climate trigger a tape spring at this length. That is STEP 1–3 of the prototype path.</span>`:`<b class="hl">Not yet.</b> <span style="color:var(--dim)">Adjust width, curve depth and thicknesses until the five physical tests pass. Narrower, deeper tapes stand out further and roll up smaller.</span>`; }
+
+/* ================= LAB D · atlas ================= */
+function drawD(){ const p={grad:60,thrShift:0,band:null,cloud:false}; let o='<tr><th>City</th><th>Climate</th>'+MAT_IDS.map(k=>`<th>${MATS[k].name}</th>`).join('')+'</tr>';
+  for(const id of CITY_IDS){ o+=`<tr><td><b>${LOCS[id].name}</b></td><td style="color:var(--dim)">${LOCS[id].cl}</td>`;
+    for(const k of MAT_IDS){ const r=coverage(id,k,p); if(r.pct==null){ o+='<td class="num" style="color:var(--dim2)">no hot hours</td>'; continue; } const pc=Math.round(r.pct*100), bg=ironbow(0.12+0.86*pc/100);
+      o+=`<td><div class="mono" style="background:${bg};color:${pc>55?'#1a0b05':'#fff4ec'};padding:9px 10px;text-align:center;font-weight:700">${pc}%</div></td>`; }
+    o+='</tr>'; }
+  $('#dTab').innerHTML=o; }
+
+/* ================= PARAMETERS ================= */
+function drawParams(){ const rows=[
+  ['CONSTANT','Gravity, sun geometry','g = 9.81 m/s² · solar declination, latitude','fixed by physics'],
+  ['CONSTANT','Tape stiffness','GFRP E = 20 GPa · density 1900 kg/m³','fixed by material'],
+  ['VARIABLE','Air temperature, dew point','T<sub>air</sub>, T<sub>d</sub> — daily cycle from climate normals','environment'],
+  ['VARIABLE','Sun','altitude, azimuth, irradiance I (W/m²), passing clouds','environment'],
+  ['VARIABLE','Strip surface / wood moisture','T<sub>s</sub> = T + 0.6·I/17 · MC = EMC(RH, T)','derived'],
+  ['PARAMETER','Material','two-way SMP · wood veneer · SMA','design choice'],
+  ['PARAMETER','Threshold','SMP 45 °C · wood 8.5 % MC · SMA 65 °C','design choice'],
+  ['PARAMETER','Property gradient','0–100 % → SMP 40…50 °C from centre to edge','<b>research question</b>'],
+  ['PARAMETER','Memory band','SMP 3 °C · wood 1.5 % · SMA 5 °C','design choice'],
+  ['PARAMETER','Strip geometry','L 2.5 m · b 300 mm · curve f 60 mm · 0.6 + 1.4 mm','design choice'],
+  ['CONSTRAINT','Self-weight','tip sag ≤ 5 % of length','structure'],
+  ['CONSTRAINT','Wind','10 m/s → stress ≤ 0.5 % strain limit','structure'],
+  ['CONSTRAINT','Stowage','coil Ø ≤ 40 cm on the beam','architecture'],
+  ['CONSTRAINT','Response','heat ≤ 15 min · moisture ≤ 2 h','comfort'],
+  ['THRESHOLD','Open / close','opens at threshold, closes at threshold − band','behaviour'],
+ ];
+ const cl={CONSTANT:'var(--dim2)',VARIABLE:'var(--cy)',PARAMETER:'var(--or)',CONSTRAINT:'var(--bad)',THRESHOLD:'var(--ye)'};
+ $('#pTab').innerHTML='<tr><th>Type</th><th>Name</th><th>Value / range</th><th>Set by</th></tr>'+rows.map(r=>`<tr><td class="mono" style="color:${cl[r[0]]};font-size:11px">${r[0]}</td><td><b>${r[1]}</b></td><td style="color:var(--dim)">${r[2]}</td><td style="color:var(--dim)">${r[3]}</td></tr>`).join(''); }
+const DEP={sel:null,box:[]};
+const DEPN=[['Air T','v',0,0,'Daily swing between T min and T max (climate normals).'],['Sun I','v',0,1,'Clear-sky irradiance from the sun altitude; clouds cut it.'],['Dew point','v',0,2,'Sets the humidity of the air: RH = es(Td) / es(T).'],['Surface Tₛ','d',1,0.5,'Tₛ = T + 0.6·I / 17 — what the SMP layer actually feels.'],['Wood MC','d',1,2,'Equilibrium moisture of wood from RH and T (Hailwood–Horrobin).'],['Threshold + gradient','p',2,0,'Transition temperature graded 40 → 50 °C along the beam: the spatial property variation.'],['Memory band','p',2,1,'Hysteresis: a strip rolls back only 3 °C below its opening point.'],['Open / rolled','s',3,1,'Each strip snaps out or rolls back — no partial positions.'],['Strip length','p',3,2.2,'2.5 m per strip, limited by sag and coil size (Lab C).'],['Canopy out','s',4,1,'How much of the canopy is extended right now.'],['Sun angle','v',4,2.3,'Decides where the shadow lands on the floor.'],['Shade on you','s',5,1.5,'The result you feel: W/m² on your body (see 07).']];
+const DEPE=[[0,3],[1,3],[0,4],[2,4],[3,7],[4,7],[5,7],[6,7],[7,9],[8,9],[9,11],[10,11],[1,11]];
+function depChain(n){ const up=new Set([n]),dn=new Set([n]); let ch=true; while(ch){ ch=false; for(const [a,b] of DEPE){ if(dn.has(a)&&!dn.has(b)){dn.add(b);ch=true;} if(up.has(b)&&!up.has(a)){up.add(a);ch=true;} } } return {up,dn}; }
+function drawDep(){ const P_=prep($('#cvDep')); if(!P_) return; const {c,w,h}=P_; const narrow=w<700;
+  const cols={v:CY,d:WH,p:OR,s:'#ffd34a'}, bw=narrow?96:156, bh=30, X=i=>18+i*((w-36-bw)/5), Y=j=>20+j*((h-90)/2.4);
+  const pos=DEPN.map(n=>[X(n[2]),Y(n[3])]); DEP.box=pos.map(p=>[p[0],p[1],bw,bh]); const ch=DEP.sel!=null?depChain(DEP.sel):null, on=i=>!ch||ch.up.has(i)||ch.dn.has(i);
+  DEPE.forEach(([a,b])=>{ const A_=pos[a],B_=pos[b], hot=ch&&((ch.dn.has(a)&&ch.dn.has(b))||(ch.up.has(a)&&ch.up.has(b))); c.save(); if(hot){ c.shadowColor='#ff8c1a'; c.shadowBlur=10; } arrow(c,[A_[0]+bw,A_[1]+bh/2],[B_[0]-2,B_[1]+bh/2],hot?'#ff8c1a':ch?'rgba(255,220,200,.07)':WH3,hot?2:1.2); c.restore(); });
+  DEPN.forEach((n,i)=>{ const [x,y]=pos[i], a=on(i)?1:0.25, sel=DEP.sel===i; c.save(); c.globalAlpha=a; if(sel){ c.shadowColor='#ff8c1a'; c.shadowBlur=18; } R(c,x,y,bw,bh,sel?'rgba(255,120,30,.22)':'rgba(20,10,24,.95)',cols[n[1]],sel?2:1.2); c.restore(); c.save(); c.globalAlpha=a; T(c,n[0],x+bw/2,y+bh/2,cols[n[1]],'center','middle',narrow?9.5:11.5,sel); c.restore(); });
+  const lg=[['variable',CY],['derived',WH],['design parameter',OR],['state',"#ffd34a"]]; lg.forEach((g,i)=>{ R(c,16+i*(narrow?80:130),h-18,10,10,g[1]); T(c,g[0],30+i*(narrow?80:130),h-13,WH2); });
+  if(DEP.sel!=null){ const n=DEPN[DEP.sel]; T(c,n[0].toUpperCase()+' — '+n[4],16,h-42,WH,'left','middle',narrow?10:12.5,true); T(c,`drives ${ch.dn.size-1} · driven by ${ch.up.size-1}`,w-16,h-13,'#ff8c1a','right'); }
+  else T(c,'Tap any box: orange = what it drives and what drives it.',16,h-42,WH2,'left','middle',12); }
+function depInit(){ const cv=$('#cvDep'); const hit=e=>{ const r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; return DEP.box.findIndex(b=>x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3]); };
+  cv.addEventListener('click',e=>{ const i=hit(e); DEP.sel=i>=0&&DEP.sel!==i?i:null; drawDep(); });
+  cv.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; const i=hit(e); if(i>=0&&DEP.sel!==i){ DEP.sel=i; drawDep(); } }); }
+/* ================= POSSIBILITY ================= */
+const PS={mat:'smp',thrShift:0,band:3,grad:60,cloud:true};
+function drawPoss(){ const m=MATS[PS.mat], p={grad:PS.grad,thrShift:PS.thrShift,band:PS.band,cloud:PS.cloud}; let o='<div></div>'+MONTHS.map(x=>`<div style="color:var(--dim2)">${x}</div>`).join(''); const cnt=[0,0,0,0,0];
+  for(const id of CITY_IDS){ o+=`<div style="text-align:left;color:var(--dim)">${LOCS[id].name}</div>`; for(let mo=1;mo<=12;mo++){ const k=classify(id,mo,PS.mat,p); cnt[k]++; o+=`<div class="c" data-l="${id}" data-m="${mo}" title="${LOCS[id].name} ${MONTHS[mo-1]} · ${CLS[k].n}" style="background:${CLS[k].c};opacity:${k===0?0.55:0.9}"></div>`; } }
+  $('#pMap').innerHTML=o; $('#pCount').textContent=CLS.map((c_,i)=>`${c_.n}: ${cnt[i]}`).join(' · ')+'  (of 96 city-months)'; }
+function initPoss(){ $('#pLeg').innerHTML=CLS.map(c_=>`<span><i style="background:${c_.c}"></i><b style="color:var(--ink)">${c_.n}</b> — ${c_.d}</span>`).join('');
+  seg($('#pMat'),MAT_IDS,MAT_IDS.map(k=>MATS[k].name),PS.mat,v=>{ PS.mat=v; const m=MATS[v]; PS.band=m.band; $('#pBand').max=m.sig==='hum'?4:8; $('#pBand').step=m.sig==='hum'?0.1:0.25; $('#pBand').value=m.band; upd(); });
+  const upd=()=>{ $('#pThro').textContent=(PS.thrShift>0?'+':'')+(MATS[PS.mat].sig==='hum'?(PS.thrShift*0.2).toFixed(1)+' %':PS.thrShift+' °C'); $('#pBando').textContent=PS.band+' '+MATS[PS.mat].unit; $('#pGo').textContent=PS.grad+' %'; drawPoss(); };
+  let tm=null; const deb=()=>{ clearTimeout(tm); tm=setTimeout(upd,60); };
+  $('#pThr').oninput=e=>{ PS.thrShift=+e.target.value; deb(); }; $('#pBand').oninput=e=>{ PS.band=+e.target.value; deb(); }; $('#pG').oninput=e=>{ PS.grad=+e.target.value; deb(); }; $('#pCl').onchange=e=>{ PS.cloud=e.target.checked; upd(); };
+  $('#pMap').onclick=e=>{ const d=e.target.closest('.c'); if(!d) return; XP.loadDay({loc:d.dataset.l,month:+d.dataset.m,mat:PS.mat,cloud:PS.cloud,band:PS.band,thrShift:PS.thrShift,grad:PS.grad,hour:9}); };
+  upd(); }
+
+/* ================= SCENARIOS ================= */
+const SCN=[
+ {id:'bal',t:'Balanced',sub:'Ankara · July · two-way SMP',set:{loc:'ank',month:7,mat:'smp',cloud:false,hour:8.5},txt:'Dry, hot continental summer. Roof surface passes 45 °C mid-morning; the centre strips go first, the edges follow; the whole canopy rolls back late afternoon.'},
+ {id:'ext',t:'Extreme',sub:'Phoenix · July · SMP · passing clouds',set:{loc:'phx',month:7,mat:'smp',cloud:true,hour:7},txt:'41 °C air, strip surface above 75 °C, clouds cutting the sun. The 3 °C memory band keeps the canopy steady through each cloud. Risk: UV and heat ageing of the polymer.'},
+ {id:'fail',t:'Failure',sub:'Istanbul · July · wood veneer',set:{loc:'ist',month:7,mat:'wood',cloud:false,hour:10},txt:'Humid sea air keeps the wood above 8.5 % moisture all day. The canopy never opens — you stand in full sun. This is why v4 switched to SMP.'},
+];
+function drawScn(){ $('#scnCards').innerHTML=SCN.map(s=>`<div class="card scn" data-id="${s.id}"><div class="tag">${s.t}</div><h3>${s.sub}</h3><canvas style="height:120px;margin:8px 0" id="sc_${s.id}"></canvas><p>${s.txt}</p><div class="verdict" id="sv_${s.id}"></div><button style="margin-top:10px" data-go="${s.id}">Stand under this day ▸</button></div>`).join('');
+  SCN.forEach(s=>{ const p={grad:60,thrShift:0,band:null,cloud:s.set.cloud}, m=MATS[s.set.mat], run=dayRun(s.set.loc,s.set.month,s.set.mat,p,0.1).out; const P_=prep($('#sc_'+s.id)); if(!P_) return; const {c,w,h}=P_, X=t=>t/24*w;
+    c.save(); c.beginPath(); c.moveTo(0,h); run.forEach(o=>c.lineTo(X(o.t),h-o.e.ghi/1000*h*0.9)); c.lineTo(w,h); c.fillStyle='rgba(255,210,63,.12)'; c.fill(); c.restore();
+    c.save(); c.beginPath(); c.moveTo(0,h); run.forEach(o=>c.lineTo(X(o.t),h-o.out*h*0.9)); c.lineTo(w,h); c.fillStyle='rgba(255,106,43,.45)'; c.fill(); c.restore();
+    for(let t=0;t<=24;t+=6) T(c,fmtH(t),X(t)+(t===24?-2:2),h-8,WH2,t===24?'right':'left','middle',9);
+    const op=run.filter(o=>o.out>0.5), k=classify(s.set.loc,s.set.month,s.set.mat,p);
+    $('#sv_'+s.id).innerHTML=`<span style="color:${CLS[k].c}">● ${CLS[k].n}</span> · ${op.length?`out ${fmtH(op[0].t)}–${fmtH(op[op.length-1].t)}`:'never out'} · peak ${sval(m,Math.max(...run.map(o=>stim(o.e,m))))}`; });
+  $('#scnCards').onclick=e=>{ const b=e.target.closest('[data-go]'); if(!b) return; const s=SCN.find(x=>x.id===b.dataset.go); XP.loadDay({...s.set,grad:60,thrShift:0,band:null}); }; }
+
+
+/* ================= HARDWARE SECTION ================= */
+let HWF=null;
+function drawHW(){ const P_=prep($('#cvHW')); if(!P_) return; const {c,w,h}=P_; T(c,'STRIP SECTION · 1:2 (thickness × 15)',16,20,WH2);
+  const cx=w*0.34, cy=h*0.56, bw=Math.min(w*0.46,300), f=bw*0.2, lay=[[0,'rgba(30,34,40,1)','Dark top coat','SENSE',WH2,4],[1,OR,'SMP film 1.4 mm','REMEMBER · DECIDE',OR,14],[2,'#e8dccf','GFRP tape 0.6 mm','RESPOND · HOLD',WH,7]];
+  let off=0; const arc=(o,col,th)=>{ c.save(); c.strokeStyle=col; c.lineWidth=th; c.beginPath(); c.moveTo(cx-bw/2,cy+o); c.quadraticCurveTo(cx,cy-2*f+o,cx+bw/2,cy+o); c.stroke(); c.restore(); };
+  lay.forEach(([i,col,n,role,tc,th])=>{ const o=off+th/2; c.save(); c.globalAlpha=HWF==null||HWF===i?1:0.25; if(HWF===i){ c.shadowColor=col; c.shadowBlur=20; } arc(o,col,th); c.restore(); const y=cy-f+o, lx=cx+bw/2+18, ly=46+i*58; L(c,[[cx+bw*0.18,y-f*0.04],[lx-6,ly+6]],WH3,1); T(c,n,lx,ly,tc,'left','middle',12,true); T(c,role,lx,ly+16,WH2,'left','middle',10.5); off+=th+1; });
+  // width dims
+  L(c,[[cx-bw/2,cy+44],[cx+bw/2,cy+44]],WH3,1); T(c,'300 mm',cx,cy+58,WH2,'center'); L(c,[[cx-bw/2-16,cy],[cx-bw/2-16,cy-f]],WH3,1); T(c,'60',cx-bw/2-22,cy-f/2,WH2,'right');
+  // sun arrows
+  for(let k=0;k<4;k++){ const x=cx-bw*0.35+k*bw*0.23; arrow(c,[x-20,cy-f-70],[x,cy-f-22],YE,1.4); } T(c,'sun → heat',cx-bw*0.35-20,cy-f-82,YE,'left');
+  // check kit, outside the loop
+  const kx=16, ky=h-62; R(c,kx,ky,130,40,null,WH3); T(c,'check kit',kx+10,ky+14,WH2); T(c,'logs only',kx+10,ky+28,WH2,'left','middle',10);
+  L(c,[[kx+130,ky+20],[cx-bw/2,cy+8]],WH3,1,[3,4]); T(c,'✕ no control link',kx+140,ky+6,BAD,'left','middle',10.5); }
+/* ================= INIT LAB UI ================= */
+function initLab(){
+  seg($('#aMat'),MAT_IDS,MAT_IDS.map(k=>MATS[k].name),A.mat,v=>{ A.mat=v; A.ex=0; A.open=0; A.s=30; $('#aS').value=30; infoA(); });
+  $('#aS').oninput=e=>{ A.s=+e.target.value; A.auto=false; $('#aAuto').classList.remove('on'); };
+  $('#aAuto').onclick=()=>{ A.auto=!A.auto; $('#aAuto').classList.toggle('on',A.auto); };
+  fillSel($('#bLoc'),CITY_IDS,CITY_IDS.map(k=>LOCS[k].name),B.loc); fillSel($('#bMon'),[1,2,3,4,5,6,7,8,9,10,11,12],MONTHS,B.month);
+  $('#bLoc').onchange=e=>{ B.loc=e.target.value; drawB(); }; $('#bMon').onchange=e=>{ B.month=+e.target.value; drawB(); };
+  seg($('#bMat'),MAT_IDS,MAT_IDS.map(k=>MATS[k].name),B.mat,v=>{ B.mat=v; drawB(); });
+  $('#bG').oninput=e=>{ B.grad=+e.target.value; $('#bGo').textContent=B.grad+' %'; drawB(); }; $('#bGo').textContent=B.grad+' %';
+  seg($('#cMat'),MAT_IDS,MAT_IDS.map(k=>MATS[k].name),LP.m,v=>{ LP.m=v; drawC(); testsC(); });
+  const cs=[['cL','L',v=>v.toFixed(1)+' m',1],['cB','b',v=>Math.round(v*1000)+' mm',1],['cF','f',v=>v+' mm',1],['cTp','tp',v=>v.toFixed(2)+' mm',1],['cTa','ta',v=>v.toFixed(2)+' mm',1]];
+  cs.forEach(([id,k,f])=>{ const el=$('#'+id); el.value=LP[k]; $('#'+id+'o').textContent=f(LP[k]); el.oninput=()=>{ LP[k]=+el.value; $('#'+id+'o').textContent=f(LP[k]); drawC(); testsC(); }; });
+  const cb=$('#cvB'); cb.addEventListener('pointermove',e=>{ const r=cb.getBoundingClientRect(); B.hx=clamp((e.clientX-r.left-46)/(r.width-62)*24,0,23.9); drawB(); }); cb.addEventListener('pointerleave',()=>{ B.hx=null; drawB(); });
+  $$('#hwTab tr[data-l]').forEach(tr=>{ tr.addEventListener('mouseenter',()=>{ HWF=+tr.dataset.l; drawHW(); }); tr.addEventListener('mouseleave',()=>{ if(!tr.classList.contains('on')){ HWF=null; drawHW(); } }); tr.addEventListener('click',()=>{ const on=!tr.classList.contains('on'); $$('#hwTab tr').forEach(x=>x.classList.remove('on')); tr.classList.toggle('on',on); HWF=on?+tr.dataset.l:null; drawHW(); }); });
+  heroInit(); depInit(); infoA(); testsC(); drawD(); drawParams(); }
+function redrawLab(){ drawB(); drawC(); drawDep(); drawHW(); }
+let lastA=performance.now();
+function labTick(now){ const dt=Math.min(0.1,(now-lastA)/1000); lastA=now; if(A.auto){ A.t+=dt; A.s=50+45*Math.sin(A.t*0.6); $('#aS').value=A.s; } aStep(dt); const m=MATS[A.mat]; $('#aSo').textContent=sval(m,aStim()); if(inView($('#exp1'))){ drawA(); drawA2(); if(window.an1Draw) an1Draw(now,dt); } if(window.an2Draw&&inView($('#an2'))) an2Draw(dt); if(window.an3Draw&&inView($('#an3'))) an3Draw(dt); if(inView($('#hero'))) heroDraw(now/1000); if(now-(labTick.h||0)>66){ labTick.h=now; heatBg(now); } }
+function inView(el){ const r=el.getBoundingClientRect(); return r.bottom>0&&r.top<innerHeight; }
+</script>
+<script>
+"use strict";
+/* ================= ANIMATED DIAGRAMS ================= */
+/* --- 01 · one heat/cool cycle in a climate chamber --- */
+const AN1={T:30,open:0,ex:0,t:0,flash:0};
+function an1T(p){ // 12 s cycle
+  if(p<3) return 30+18*p/3; if(p<5) return 48+7*(p-3)/2; if(p<7) return 55-8*(p-5)/2; if(p<9.5) return 47-14*(p-7)/2.5; return 33-3*(p-9.5)/2.5; }
+function an1Draw(now,dt){ const P_=prep($('#an1')); if(!P_) return; const {c,w,h}=P_, narrow=w<640; AN1.t=(AN1.t+dt)%12; const p=AN1.t, T=an1T(p);
+  const o0=AN1.open; if(T>=45) AN1.open=1; else if(T<=42) AN1.open=0; if(AN1.open!==o0) AN1.flash=1; AN1.flash=Math.max(0,AN1.flash-dt*1.6);
+  AN1.ex+=(AN1.open-AN1.ex)*(1-Math.exp(-dt*(AN1.open?6:3)));
+  // chamber
+  const cx0=narrow?10:20, cy0=18, cw=narrow?w-20:w*0.66, ch=h-70;
+  R(c,cx0,cy0,cw,ch,'rgba(255,255,255,.02)',WH3,1.2); T_(c,'CLIMATE CHAMBER',cx0+12,cy0+16); T_(c,'heat lamp',cx0+cw/2,cy0+16,'center');
+  // lamp + heat rays
+  const k=clamp((T-30)/25,0,1); const lx=cx0+cw/2; R(c,lx-60,cy0+26,120,8,ironbow(0.4+0.5*k),null);
+  R(c,lx-70,cy0+22,140,16,ironbow(0.6,0.25*k));
+  for(let i=0;i<7;i++){ const x=lx-54+i*18, y0=cy0+42+((now/30+i*13)%40); L(c,[[x,y0],[x-4,y0+10],[x,y0+20]],ironbow(0.5+0.4*k,0.15+0.5*k),1.4); }
+  // clamp + strip
+  const sx=cx0+(narrow?50:90), sy=cy0+ch*0.62, Lpx=cw*(narrow?0.62:0.68);
+  R(c,sx-34,sy-18,34,36,'rgba(255,255,255,.06)',WH2); hatch(c,sx-34,sy-18,34,36); T_(c,'clamp',sx-17,sy+30,'center');
+  const kk=(1-AN1.ex)*(5.2*Math.PI/Lpx)+0.00002, col=ironbow(clamp(tsN(T)+0.15,0,1));
+  const pts=strip2D(c,sx,sy,0,-1,Lpx,kk,col,narrow?5:7);
+  if(AN1.flash>0){ const tip=pts[pts.length-1]; c.save(); c.globalAlpha=AN1.flash; T_(c,AN1.open?'SNAP!':'ROLL',tip[0]-10,tip[1]-26,'right',18,'#ffd34a',true); c.restore(); }
+  // section inset
+  const ix=cx0+cw-70, iy=cy0+ch-40, f=AN1.ex>0.5?12:3; c.save(); c.strokeStyle=col; c.lineWidth=3; c.beginPath(); c.moveTo(ix-36,iy); c.quadraticCurveTo(ix,iy-2*f,ix+36,iy); c.stroke(); c.restore(); T_(c,AN1.ex>0.5?'section: curved = stiff':'section: flat = rolls',ix,iy+16,'center');
+  // thermometer
+  const tx=narrow?w-26:cx0+cw+60, ty0=cy0+10, ty1=cy0+ch-10, TY=v=>ty1-(v-25)/(60-25)*(ty1-ty0);
+  if(!narrow){ for(let v=25;v<=60;v+=0.5) L(c,[[tx-5,TY(v)],[tx+5,TY(v)]],ironbow(tsN(v)),2); L(c,[[tx,TY(25)],[tx,TY(T)]],'#fff',3);
+    c.fillStyle='#fff'; c.beginPath(); c.arc(tx,TY(T),6,0,7); c.fill(); T_(c,T.toFixed(1)+' °C',tx+14,TY(T),'left',16,'#fff',true);
+    L(c,[[tx-12,TY(45)],[tx+12,TY(45)]],'#ffd34a',2); T_(c,'opens 45',tx-16,TY(45),'right',11,'#ffd34a'); L(c,[[tx-12,TY(42)],[tx+12,TY(42)]],'#c9a6ff',2); T_(c,'closes 42',tx-16,TY(42)+12,'right',11,'#c9a6ff'); }
+  else T_(c,T.toFixed(1)+' °C',w-14,cy0+40,'right',18,'#fff',true);
+  // steps
+  const st=['1 HEAT','2 SNAP','3 HOLD','4 COOL','5 ROLL BACK'], cur=p<3?0:p<4.2?1:p<7?2:AN1.open?3:4, sw=(w-20)/5;
+  st.forEach((s,i)=>{ const x=10+i*sw, on=i===cur; R(c,x+2,h-40,sw-4,30,on?'rgba(255,120,30,.22)':'rgba(255,255,255,.03)',on?'#ff8c1a':WH3); T_(c,s,x+sw/2,h-25,'center',narrow?9.5:12,on?'#fff':WH2,on); });
+}
+function T_(c,t,x,y,al='left',sz=11,col=WH2,bold){ T(c,t,x,y,col,al,'middle',sz,bold); }
+
+/* --- 02 · uniform vs graded property, plan view --- */
+const AN2={t:0,u:null,g:null};
+function an2Draw(dt){ const P_=prep($('#an2')); if(!P_) return; const {c,w,h}=P_, narrow=w<700; AN2.t=(AN2.t+dt)%14; const p=AN2.t;
+  const T=p<6?33+22*(p/6):p<8?55:55-22*((p-8)/6);
+  if(!AN2.u){ AN2.u=ELS.map(()=>({open:0,ex:0})); AN2.g=ELS.map(()=>({open:0,ex:0})); }
+  const thU=()=>45, thG=el=>45+5*(2*Math.abs(el.u)-1);
+  const panel=(S,thf,x0,y0,pw,ph,title,sub)=>{ ELS.forEach((el,i)=>{ const s=S[i], th=thf(el); if(T>=th) s.open=1; else if(T<=th-3) s.open=0; s.ex+=(s.open-s.ex)*(1-Math.exp(-dt*5)); });
+    T_(c,title,x0,y0,'left',narrow?11:13,'#fff',true); T_(c,sub,x0,y0+18,'left',narrow?9.5:11,WH2);
+    const bx0=x0+10, bx1=x0+pw-10, cyy=y0+40+ph/2, sc=(bx1-bx0)/(2*XMAX), Lm=(ph/2-16);
+    R(c,bx0,cyy-4,bx1-bx0,8,'#2a1d30',WH2,1);
+    let n=0; ELS.forEach((el,i)=>{ const s=S[i], x=bx0+(el.x+XMAX)*sc, sw=SW*sc*0.92, l=s.ex*Lm, th=thf(el); if(s.open) n++;
+      const col=ironbow(clamp((th-38)/14*0.6+0.3,0,1));
+      if(l>1) R(c,x-sw/2,el.s>0?cyy+5:cyy-5-l,sw,l,ironbow(0.62+0.25*s.ex));
+      R(c,x-sw/2,el.s>0?cyy+5:cyy-9,sw,4,col); });
+    T_(c,`${n} / ${NE} out`,x0+pw-10,y0,'right',narrow?11:13,'#ffb347',true); return n; };
+  const gap=narrow?0:30, pw=narrow?w-10:(w-gap-10)/2, ph=narrow?(h-110)/2-40:h-110;
+  panel(AN2.u,thU,5,14,pw,ph,'UNIFORM PROPERTY','every strip switches at 45 °C → all at once');
+  const y2=narrow?14+ph+64:14; panel(AN2.g,thG,narrow?5:5+pw+gap,y2,pw,ph,'GRADED PROPERTY','40 °C at the centre → 50 °C at the edges → grows outward');
+  // temperature bar
+  const by=h-30, bx0=20, bx1=w-20, X=v=>bx0+(bx1-bx0)*(v-30)/(58-30); for(let v=30;v<=58;v+=0.25) L(c,[[X(v),by-4],[X(v),by+4]],ironbow(tsN(v)),2);
+  for(const v of [40,45,50]){ L(c,[[X(v),by-10],[X(v),by+10]],WH2,1); T_(c,v+'°',X(v),by+18,'center',10); }
+  c.fillStyle='#fff'; c.beginPath(); c.arc(X(T),by,7,0,7); c.fill(); T_(c,'roof surface '+T.toFixed(1)+' °C',X(T),by-18,'center',12,'#fff',true); }
+
+/* --- 04 · material race, one July day --- */
+const AN3={t:6,city:'ist',runs:{},hrs:{}};
+function an3Init(){ seg($('#an3City'),['ist','ank','dxb','lon'],['Istanbul','Ankara','Dubai','London'],AN3.city,v=>{ AN3.city=v; AN3.t=5; }); }
+function an3Run(mat){ const k=AN3.city+mat; if(!AN3.runs[k]) AN3.runs[k]=dayRun(AN3.city,7,mat,{grad:60,thrShift:0,band:null,cloud:false},0.05).out; return AN3.runs[k]; }
+function an3Draw(dt){ const P_=prep($('#an3')); if(!P_) return; const {c,w,h}=P_, narrow=w<640; AN3.t+=dt*1.5; if(AN3.t>=22) AN3.t=5; const t=AN3.t;
+  const mats=['wood','smp','sma'], top=46, rh=(h-top-12)/3;
+  // clock + sun arc
+  const e0=env(t,7,AN3.city,false); T_(c,`${LOCS[AN3.city].name} · July · ${fmtH(t)}`,10,16,'left',narrow?12:14,'#fff',true); T_(c,`air ${e0.T.toFixed(1)} °C · RH ${Math.round(e0.rh)} % · sun ${Math.round(e0.ghi)} W/m²`,10,34,'left',11);
+  const ax=w-(narrow?70:120), ay=40, ar=narrow?26:40; L(c,Array.from({length:30},(_,i)=>{ const a=Math.PI*i/29; return [ax-ar*Math.cos(a),ay-ar*Math.sin(a)*0.7]; }),WH3,1);
+  if(e0.alt>0){ const a=Math.PI*clamp((t-5)/15,0,1); c.fillStyle='#ffd34a'; c.beginPath(); c.arc(ax-ar*Math.cos(a),ay-ar*Math.sin(a)*0.7,6,0,7); c.fill(); }
+  mats.forEach((mk,r)=>{ const m=MATS[mk], run=an3Run(mk), o=run[Math.round(clamp(t,0,23.95)/0.05)], ci=ELS.findIndex(el=>el.s===1&&el.i===Math.floor(NS/2)), ex=o.out, v=o.d[ci];
+    const y=top+r*rh+rh*0.62, x0=narrow?14:220, Lpx=Math.min(w-x0-(narrow?20:200),680);
+    T_(c,m.name.toUpperCase(),narrow?14:12,y-(narrow?rh*0.36:12),'left',narrow?11:13,m.col,true);
+    if(!narrow) T_(c,m.sig==='hum'?`wood ${v.toFixed(1)} % · opens ≤ ${m.open} %`:`surface ${v.toFixed(1)} °C · opens ≥ ${m.open} °C`,12,y+8,'left',11);
+    R(c,x0-16,y-8,16,16,'rgba(255,255,255,.06)',WH2);
+    const kk=(1-ex)/(narrow?12:Math.min(20,rh*0.2))+0.00002, col=m.sig==='hum'?CY:ironbow(clamp(tsN(v)+0.1,0,1)); strip2D(c,x0,y,0,-1,Lpx,kk,col,narrow?4:6);
+    const hrs=run.filter(q=>q.t<=t&&q.out>0.5).length*0.05;
+    T_(c,ex>0.5?'OUT':'ROLLED',w-12,y-(narrow?rh*0.36:12),'right',narrow?11:13,ex>0.5?'#ffb347':WH2,true); if(!narrow) T_(c,`${hrs.toFixed(1)} h out so far`,w-12,y+8,'right',11);
+    if(r<2) L(c,[[10,top+(r+1)*rh],[w-10,top+(r+1)*rh]],WH3,1,[3,5]); }); }
+
+/* --- live findings --- */
+function labFindings(){ const p={grad:60,thrShift:0,band:null,cloud:false};
+  const m=MATS.smp; $('#sum1').innerHTML=`✓ Snaps out at ${m.open} °C,<br>rolls back at ${m.open-m.band} °C`;
+  $('#concl1').innerHTML=`<b>FINDING 01</b>Heat alone is enough. The SMP layer snaps the tape straight at ${m.open} °C and the curved section locks it. It rolls back only ${m.band} °C lower — that gap is the memory that keeps it steady. Response time of the layer: ${labEval({...LP,m:'smp'}).ti.txt}.`;
+  const run=dayRun('ank',7,'smp',p,0.05).out, first=run.find(o=>o.ex.some(x=>x>0.5)), all=run.find(o=>o.ex.every(x=>x>0.5));
+  const run0=dayRun('ank',7,'smp',{...p,grad:0},0.05).out, f0=run0.find(o=>o.ex.some(x=>x>0.5)), a0=run0.find(o=>o.ex.every(x=>x>0.5));
+  const spread=first&&all?Math.round((all.t-first.t)*60):0, spread0=f0&&a0?Math.round((a0.t-f0.t)*60):0;
+  $('#sum2').innerHTML=`✓ Canopy grows outward over ${spread} min`;
+  $('#concl2').innerHTML=`<b>FINDING 02 · ANSWERS THE RESEARCH QUESTION</b>With one uniform property the whole canopy flips in ${spread0||'<1'} min. Grading the transition temperature 40 → 50 °C along the beam makes it grow from the centre outward over ${spread} min (Ankara, July: first strip ${first?fmtH(first.t):'—'}, last ${all?fmtH(all.t):'—'}). Same material, same weather — <b style="display:inline;font:inherit;color:#ffb347;letter-spacing:0">the spatial variation alone shapes the movement.</b>`;
+  const r=labEval({m:'smp',b:0.3,f:60,tp:0.6,ta:1.4,L:2.5});
+  $('#sum3').innerHTML=`✓ ${(r.sag*100).toFixed(1)} % sag · Ø ${(2*r.Rc*100).toFixed(0)} cm coil`;
+  $('#concl3').innerHTML=`<b>FINDING 03</b>A 300 mm GFRP tape with a 60 mm curve and a 1.4 mm SMP layer stands out 2.5 m with ${(r.sag*100).toFixed(1)} % sag, rolls into a ${(2*r.Rc*100).toFixed(0)} cm coil and stays at ${Math.round(r.wr*100)} % of its limit in 10 m/s wind. Structure is not the problem; the untested part is the climate trigger at this length.`;
+  const ci=coverage('ist','wood',p), cs=coverage('ist','smp',p), ca=coverage('ank','wood',p);
+  $('#sum4').innerHTML=`✕ Wood fails in Istanbul<br>✓ SMP ≈ 90 % everywhere`;
+  $('#concl4').innerHTML=`<b>FINDING 04</b>Wood needs dry air: ${Math.round(ca.pct*100)} % in Ankara but ${Math.round(ci.pct*100)} % in Istanbul, where sea air keeps it too moist to open. Two-way SMP reaches ${Math.round(cs.pct*100)} % in Istanbul and ≈ 90 % in every city with hot hours. SMA's 65 °C is rarely reached. <b style="display:inline;font:inherit;color:#ffb347;letter-spacing:0">So we chose SMP (see 09 Iteration).</b>`; }
+</script>
+<script>
+"use strict";
+/* ================= 1:1 EXPERIENCE (WebGL2) ================= */
+const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sc:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}};
+const M4={persp(fy,as,n,f){const t=1/Math.tan(fy/2),r=new Float32Array(16);r[0]=t/as;r[5]=t;r[10]=(f+n)/(n-f);r[11]=-1;r[14]=2*f*n/(n-f);return r;},
+  look(e,c,u){const z=V3.norm(V3.sub(e,c)),x=V3.norm(V3.cross(u,z)),y=V3.cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-V3.dot(x,e),-V3.dot(y,e),-V3.dot(z,e),1]);},
+  ortho(l,r,b,t,n,f){const o=new Float32Array(16);o[0]=2/(r-l);o[5]=2/(t-b);o[10]=-2/(f-n);o[12]=-(r+l)/(r-l);o[13]=-(t+b)/(t-b);o[14]=-(f+n)/(f-n);o[15]=1;return o;},
+  mul(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[i+4*k]*b[k+4*j];o[i+4*j]=s;}return o;},
+  inv(m){const a=m,o=new Float32Array(16);const a00=a[0],a01=a[1],a02=a[2],a03=a[3],a10=a[4],a11=a[5],a12=a[6],a13=a[7],a20=a[8],a21=a[9],a22=a[10],a23=a[11],a30=a[12],a31=a[13],a32=a[14],a33=a[15];
+   const b00=a00*a11-a01*a10,b01=a00*a12-a02*a10,b02=a00*a13-a03*a10,b03=a01*a12-a02*a11,b04=a01*a13-a03*a11,b05=a02*a13-a03*a12,b06=a20*a31-a21*a30,b07=a20*a32-a22*a30,b08=a20*a33-a23*a30,b09=a21*a32-a22*a31,b10=a21*a33-a23*a31,b11=a22*a33-a23*a32;
+   let d=b00*b11-b01*b10+b02*b09+b03*b08-b04*b07+b05*b06; if(!d) return o; d=1/d;
+   o[0]=(a11*b11-a12*b10+a13*b09)*d;o[1]=(a02*b10-a01*b11-a03*b09)*d;o[2]=(a31*b05-a32*b04+a33*b03)*d;o[3]=(a22*b04-a21*b05-a23*b03)*d;o[4]=(a12*b08-a10*b11-a13*b07)*d;o[5]=(a00*b11-a02*b08+a03*b07)*d;o[6]=(a32*b02-a30*b05-a33*b01)*d;o[7]=(a20*b05-a22*b02+a23*b01)*d;o[8]=(a10*b10-a11*b08+a13*b06)*d;o[9]=(a01*b08-a00*b10-a03*b06)*d;o[10]=(a30*b04-a31*b02+a33*b00)*d;o[11]=(a21*b02-a20*b04-a23*b00)*d;o[12]=(a11*b07-a10*b09-a12*b06)*d;o[13]=(a00*b09-a01*b07+a02*b06)*d;o[14]=(a31*b01-a30*b03-a32*b00)*d;o[15]=(a20*b03-a21*b01+a22*b00)*d;return o;}};
+const rgb=h=>{const n=parseInt(h.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255,1];};
+class Geo{ constructor(){ this.t=[]; }
+  tri(a,b,c,col){ const n=V3.norm(V3.cross(V3.sub(b,a),V3.sub(c,a))); for(const p of [a,b,c]) this.t.push(p[0],p[1],p[2],n[0],n[1],n[2],col[0],col[1],col[2],col[3]); }
+  quad(a,b,c,d,col){ this.tri(a,b,c,col); this.tri(a,c,d,col); }
+  box(x0,y0,z0,x1,y1,z1,col){ const P_=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]; for(const f of [[4,5,6,7],[1,0,3,2],[5,1,2,6],[0,4,7,3],[7,6,2,3],[0,1,5,4]]) this.quad(P_[f[0]],P_[f[1]],P_[f[2]],P_[f[3]],col); }
+  cone(x,y0,z,r,h,n,col){ for(let k=0;k<n;k++){ const a=k/n*6.283,b=(k+1)/n*6.283; this.tri([x+r*Math.cos(a),y0,z+r*Math.sin(a)],[x,y0+h,z],[x+r*Math.cos(b),y0,z+r*Math.sin(b)],col); } } }
+const VS=`#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; uniform mat4 uVP; out vec3 vP; out vec3 vN; out vec4 vC;
+void main(){ vP=aP; vN=aN; vC=aC; gl_Position=uVP*vec4(aP,1.); }`;
+const FS=`#version 300 es
+precision highp float; in vec3 vP; in vec3 vN; in vec4 vC;
+uniform vec3 uSun; uniform vec3 uSunC; uniform vec3 uAmb; uniform vec3 uCam; uniform vec3 uFog; uniform float uFogD; uniform vec4 uR[48]; uniform int uNR; uniform float uH; uniform int uMode; uniform int uTh; uniform float uI;
+out vec4 o;
+vec3 ib(float x){ x=clamp(x,0.,1.); vec3 c0=vec3(.043,.016,.125),c1=vec3(.231,.039,.42),c2=vec3(.608,.114,.431),c3=vec3(.886,.259,.11),c4=vec3(1.,.549,.102),c5=vec3(1.,.827,.29),c6=vec3(1.,.969,.84);
+  if(x<.18) return mix(c0,c1,x/.18); if(x<.38) return mix(c1,c2,(x-.18)/.2); if(x<.56) return mix(c2,c3,(x-.38)/.18); if(x<.72) return mix(c3,c4,(x-.56)/.16); if(x<.87) return mix(c4,c5,(x-.72)/.15); return mix(c5,c6,(x-.87)/.13); }
+float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+float shadow(vec3 p){ if(uSun.y<0.02) return 0.; if(p.y>uH-0.03) return 1.; vec3 q=p+uSun*((uH-p.y)/uSun.y);
+  for(int i=0;i<48;i++){ if(i>=uNR) break; vec4 r=uR[i]; if(q.x>=r.x&&q.x<=r.z&&q.z>=r.y&&q.z<=r.w) return 0.; } return 1.; }
+void main(){ vec3 n=normalize(vN); vec3 V=normalize(uCam-vP); if(dot(n,V)<0.) n=-n; vec3 base=vC.rgb;
+  if(uMode==1){ vec2 g=vP.xz; bool deck=abs(g.x)<5.4&&abs(g.y)<4.2; bool path=abs(g.x)<1.1&&g.y>4.&&g.y<60.;
+    if(deck){ vec2 f=fract(g/0.6); float j=step(0.965,max(f.x,f.y)); base=mix(vec3(.74,.71,.66),vec3(.42,.41,.39),j)*(0.93+0.07*hash(floor(g/0.6))); }
+    else if(path){ vec2 f=fract(g/vec2(0.55,0.3)); float j=step(0.93,max(f.x,f.y)); base=mix(vec3(.6,.57,.52),vec3(.38,.36,.33),j); }
+    else { float h=hash(floor(g*4.)); float h2=hash(floor(g*0.4)); base=vec3(.30,.40,.19)*(0.8+0.25*h)*(0.85+0.3*h2); } }
+  float sh=shadow(vP); float d=max(dot(n,uSun),0.);
+  vec3 col=base*(uAmb*(0.75+0.25*n.y) + uSunC*d*sh + uSunC*max(-n.y,0.)*0.45*max(uSun.y,0.));
+  if(uMode==1&&sh<0.5&&uSun.y>0.02){ col*=0.92; }
+  if(uTh==1){ if(vC.a<0.995) col=vC.rgb; else if(uMode==1){ float day=step(0.02,uSun.y); col=n.y>0.5?ib(mix(0.08,sh>0.5?0.3+0.3*uI:0.13,day)):vec3(.05,.03,.07); } else { float l=dot(base,vec3(.3,.59,.11)); col=vec3(l)*(0.18+0.35*d*sh)+vec3(.04,.02,.06); } }
+  float f=1.-exp(-length(vP-uCam)*uFogD); col=mix(col,uFog,clamp(f,0.,1.));
+  col=pow(col,vec3(1./1.15)); o=vec4(col,1.); }`;
+const VSS=`#version 300 es
+layout(location=0) in vec2 aP; uniform mat4 uInv; out vec3 vD; void main(){ vec4 w=uInv*vec4(aP,1.,1.); vD=w.xyz/w.w; gl_Position=vec4(aP,0.,1.); }`;
+const FSS=`#version 300 es
+precision highp float; in vec3 vD; uniform vec3 uSun; uniform vec3 uZen; uniform vec3 uHor; uniform float uDay; uniform float uDim; out vec4 o;
+void main(){ vec3 d=normalize(vD); float e=max(d.y,0.); vec3 c=mix(uHor,uZen,pow(e,0.45)); float sd=max(dot(d,uSun),0.);
+  c+=vec3(1.,.8,.55)*pow(sd,6.)*0.35*uDay + vec3(1.,.97,.9)*smoothstep(0.9990,0.9996,sd)*4.*step(-0.05,uSun.y);
+  if(d.y<0.) c=uHor*0.9; o=vec4(pow(c*uDim,vec3(1./1.15)),1.); }`;
+
+const XP={t:9,run:true,speed:0.5,S:null,mat:'smp',loc:'ank',month:7,cloud:false,p:{grad:60,thrShift:0,band:null},
+  cam:{x:1.1,y:1.6,z:2.2,yaw:-1.45,pitch:0.3}, mode:'fp', axo:{az:0.75,el:0.62,zoom:9.5}, thermal:false, keys:{}, gl:null, e:null, pick:-1, hudT:0, walker:0, dragged:false};
+const GLX={};
+function xpInit(){ const cv=$('#gl'); const gl=cv.getContext('webgl2',{antialias:true}); if(!gl){ $('#hint').textContent='WebGL2 is not available in this browser.'; return; } GLX.gl=gl; XP.gl=gl;
+  const mk=(vs,fs)=>{ const p=gl.createProgram(); for(const [t,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){ const sh=gl.createShader(t); gl.shaderSource(sh,s); gl.compileShader(sh); if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); gl.attachShader(p,sh);} gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u={}; const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS); for(let i=0;i<n;i++){ const a=gl.getActiveUniform(p,i); u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name);} return {p,u}; };
+  GLX.pr=mk(VS,FS); GLX.sky=mk(VSS,FSS);
+  const mkBuf=()=>{ const vao=gl.createVertexArray(), b=gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER,b); const st=40;
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,st,0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,3,gl.FLOAT,false,st,12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,4,gl.FLOAT,false,st,24); gl.bindVertexArray(null); return {vao,b,n:0}; };
+  GLX.st=mkBuf(); GLX.dy=mkBuf(); GLX.gr=mkBuf(); GLX.far=mkBuf(); GLX.pl=mkBuf();
+  const g=new Geo(), gf=new Geo(); buildStatic(g,gf); up(GLX.st,g.t); up(GLX.far,gf.t);
+  const gp=new Geo(); gp.box(-18,-0.8,-17,18,0,17,[1,1,1,1]); up(GLX.pl,gp.t);
+  const gg=new Geo(); gg.quad([-220,0,-220],[-220,0,220],[220,0,220],[220,0,-220],[1,1,1,1]); up(GLX.gr,gg.t);
+  GLX.sq={vao:gl.createVertexArray(),b:gl.createBuffer()}; gl.bindVertexArray(GLX.sq.vao); gl.bindBuffer(gl.ARRAY_BUFFER,GLX.sq.b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0); gl.bindVertexArray(null);
+  xpUI(); xpPrewarm(); }
+function up(buf,arr){ const gl=GLX.gl; gl.bindBuffer(gl.ARRAY_BUFFER,buf.b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.DYNAMIC_DRAW); buf.n=arr.length/10; }
+function human(g,x,z,rot,sit,shirt){ const c=Math.cos(rot),s=Math.sin(rot); const B=(a,b,cc,d,e,f,col)=>{ // rotated box approx: rotate corners
+    const P_=[[a,b,cc],[d,b,cc],[d,e,cc],[a,e,cc],[a,b,f],[d,b,f],[d,e,f],[a,e,f]].map(p=>[x+p[0]*c-p[2]*s,p[1],z+p[0]*s+p[2]*c]);
+    for(const q of [[4,5,6,7],[1,0,3,2],[5,1,2,6],[0,4,7,3],[7,6,2,3],[0,1,5,4]]) g.quad(P_[q[0]],P_[q[1]],P_[q[2]],P_[q[3]],col); };
+  const skin=[.78,.6,.48,1], pants=[.18,.2,.26,1];
+  if(!sit){ B(-.16,0,-.1,-.02,.86,.1,pants); B(.02,0,-.1,.16,.86,.1,pants); B(-.2,.86,-.12,.2,1.46,.12,shirt); B(-.27,.9,-.06,-.2,1.42,.06,shirt); B(.2,.9,-.06,.27,1.42,.06,shirt); B(-.1,1.5,-.11,.1,1.74,.11,skin); }
+  else { B(-.16,.45,-.05,.16,.6,.42,pants); B(-.16,0,.32,-.02,.45,.44,pants); B(.02,0,.32,.16,.45,.44,pants); B(-.2,.6,-.12,.2,1.18,.12,shirt); B(-.1,1.22,-.11,.1,1.46,.11,skin); } }
+function buildStatic(g,gf){ const steel=[.32,.34,.37,1], alu=[.75,.77,.8,1], wood=[.55,.4,.27,1];
+  for(const x of [-3.4,0,3.4]) g.box(x-0.08,0,-0.08,x+0.08,SPY,0.08,steel);
+  g.box(-XMAX,SPY,-0.2,XMAX,SPY+0.2,0.2,alu);
+  for(const x of [-3.4,0,3.4]) g.box(x-0.25,0,-0.25,x+0.25,0.04,0.25,[.5,.5,.5,1]);
+  // benches
+  for(const [bx,bz] of [[-2.2,-1.5],[2.2,1.5],[1.8,-2.2]]){ g.box(bx-0.9,0.42,bz-0.22,bx+0.9,0.47,bz+0.22,wood); g.box(bx-0.8,0,bz-0.18,bx-0.7,0.42,bz+0.18,steel); g.box(bx+0.7,0,bz-0.18,bx+0.8,0.42,bz+0.18,steel); }
+  human(g,-2.2,-1.62,0,true,[.75,.35,.3,1]); human(g,1.6,-0.9,2.4,false,[.25,.45,.6,1]); human(g,2.6,1.38,Math.PI,true,[.85,.75,.4,1]); human(g,-4.2,2.6,-0.6,false,[.4,.55,.35,1]);
+  const leaf=[.2,.33,.17,1], bark=[.32,.24,.17,1];
+  for(const [tx,tz,s] of [[-9,7,1],[10,-6,1.2],[-11,-8,1.1],[8.5,9,0.9],[-6,15,1.3],[14,2,1],[-15,1,1.2],[4,-13,1.1],[-3,-16,1.3],[17,-12,1.4]]){ g.box(tx-.15*s,0,tz-.15*s,tx+.15*s,2.2*s,tz+.15*s,bark); g.cone(tx,1.6*s,tz,1.9*s,2.4*s,9,leaf); g.cone(tx,2.8*s,tz,1.4*s,2.2*s,9,[.24,.38,.2,1]); }
+  for(const [bx,bz,w,d,h] of [[-35,-40,18,12,9],[-10,-48,14,10,14],[18,-42,22,12,7],[45,-10,10,24,11],[-48,8,12,20,8],[40,30,16,12,10],[-30,42,20,10,6]]) gf.box(bx-w/2,0,bz-d/2,bx+w/2,h,bz+d/2,[.78,.74,.68,1]); }
+function xpCol(){ const m=MATS[XP.mat]; return rgb(m.col); }
+function buildDyn(g,S){ const m=MATS[XP.mat], mc=xpCol(), f0=0.06, NL=10, NW=5; let top=[.12,.12,.14,1], bot=XP.mat==='smp'?[.96,.74,.58,1]:[0.6+0.4*mc[0],0.6+0.4*mc[1],0.6+0.4*mc[2],1];
+  for(let i=0;i<NE;i++){ const el=ELS[i], ex=S[i].ex, L=ex*P.L, s=el.s, z0=s*0.2, yb=SPY+0.21; const f=f0*(0.25+0.75*ex);
+    if(XP.thermal){ const x=m.sig==='hum'?(20-S[i].d)/16:tsN(S[i].d), c3=ibRGB(x).map(v=>v/255); bot=[c3[0],c3[1],c3[2],0.99]; top=[c3[0]*0.85,c3[1]*0.85,c3[2]*0.85,0.99]; }
+    if(L>0.03){ for(let a=0;a<NL;a++){ const za=z0+s*L*a/NL, zb=z0+s*L*(a+1)/NL, droop=k=>-0.03*ex*(k)**2;
+        const ya0=droop(a/NL), yb0=droop((a+1)/NL);
+        for(let b=0;b<NW;b++){ const ua=b/NW-0.5, ub=(b+1)/NW-0.5, ha=f*(1-4*ua*ua), hb=f*(1-4*ub*ub);
+          for(const [off,col] of [[0.012,top],[0,bot]]) g.quad([el.x+ua*SW,yb+ha+ya0+off,za],[el.x+ub*SW,yb+hb+ya0+off,za],[el.x+ub*SW,yb+hb+yb0+off,zb],[el.x+ua*SW,yb+ha+yb0+off,zb],col); } } }
+    const r=0.07+0.08*(1-ex), cz=z0+s*L, cy=yb+r+0.01, N=14;
+    for(let k=0;k<N;k++){ const a1=k/N*6.283, a2=(k+1)/N*6.283, p=(a,x)=>[x,cy-r*Math.cos(a),cz+s*r*Math.sin(a)];
+      g.quad(p(a1,el.x-SW/2),p(a2,el.x-SW/2),p(a2,el.x+SW/2),p(a1,el.x+SW/2),bot); g.tri([el.x-SW/2,cy,cz],p(a1,el.x-SW/2),p(a2,el.x-SW/2),top); g.tri([el.x+SW/2,cy,cz],p(a2,el.x+SW/2),p(a1,el.x+SW/2),top); } }
+  // walker crossing the deck
+  const w=XP.walker, wx=-12+((w*1.1)%28); human(g,wx,-3.6,Math.PI/2,false,[.6,.3,.5,1]);
+  if(XP.mode==='axo'){ human(g,XP.cam.x,XP.cam.z,XP.cam.yaw+Math.PI,false,[1,.42,.17,1]); const e=XP.e; if(e&&e.alt>0.02){ const d=sunDir(e), c=[d[0]*13,1.5+d[1]*13,d[2]*13], r=0.7, Y=[1,.83,.29,0.99]; const P6=[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]].map(p=>V3.add(c,p)); for(const [a,b,cc] of [[0,2,4],[4,2,1],[1,2,5],[5,2,0],[4,3,0],[1,3,4],[5,3,1],[0,3,5]]) g.tri(P6[a],P6[b],P6[cc],Y); } } }
+function skyCols(e){ const a=e.alt, sm=(x,a0,b0)=>{ const t=clamp((x-a0)/(b0-a0),0,1); return t*t*(3-2*t); }, t1=sm(a,-0.14,0.04), t2=sm(a,0.03,0.4), mix=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t);
+  const hor=mix(mix([.03,.05,.1],[.95,.55,.32],t1),[.7,.8,.92],t2), zen=mix(mix([.01,.02,.06],[.18,.25,.48],t1),[.16,.38,.74],t2);
+  const cf=e.cf||1; const sunC=mix([1,.55,.3],[1,.95,.88],t2).map(v=>v*Math.min(1.25,e.dni/850)*1.0);
+  const amb=mix(hor,zen,0.55).map(v=>v*0.75*(cf<1?1.1:1)+0.02); return {hor,zen,sunC,amb,day:t1}; }
+function xpPrewarm(){ const m=MATS[XP.mat], p={...XP.p,cloud:XP.cloud}; const t0=XP.t-10; let S=initState(env(t0,XP.month,XP.loc,XP.cloud),m); for(let t=t0;t<XP.t;t+=0.05) stepState(S,env(t,XP.month,XP.loc,XP.cloud),0.05,m,p); S.forEach(s=>s.ex=s.open); XP.S=S; XP.tch=ELS.map(()=>null); }
+function xpFrame(dt){ const gl=GLX.gl; if(!gl) return; const m=MATS[XP.mat], p={...XP.p,cloud:XP.cloud};
+  if(XP.run){ const dh=dt*XP.speed; const n=Math.max(1,Math.ceil(dh/0.02)); for(let k=0;k<n;k++){ XP.t+=dh/n; const e=env(XP.t,XP.month,XP.loc,XP.cloud); const o0=XP.S.map(s=>s.open); stepState(XP.S,e,dh/n,m,p); XP.S.forEach((s,i)=>{ if(s.open!==o0[i]) XP.tch[i]=XP.t; }); } if(XP.t>=24) XP.t-=24; $('#xT').value=XP.t; }
+  XP.walker+=dt;
+  // movement
+  const c=XP.cam, sp=1.4*dt, K=XP.keys, fx=Math.sin(c.yaw), fz=-Math.cos(c.yaw); let mx=0,mz=0;
+  if(K.f){ mx+=fx; mz+=fz; } if(K.b){ mx-=fx; mz-=fz; } if(K.l){ mx+=fz; mz-=fx; } if(K.r){ mx-=fz; mz+=fx; }
+  if(mx||mz){ const l=Math.hypot(mx,mz); c.x=clamp(c.x+mx/l*sp*(K.run?2.2:1),-40,40); c.z=clamp(c.z+mz/l*sp*(K.run?2.2:1),-40,40); if(c.y<1.3) c.y=1.6; }
+  const e=env(XP.t,XP.month,XP.loc,XP.cloud); XP.e=e;
+  const cv=$('#gl'), pr=Math.min(1.75,devicePixelRatio||1), W=Math.round(cv.clientWidth*pr), H=Math.round(cv.clientHeight*pr); if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+  gl.viewport(0,0,W,H); const as=W/H, fov=(as<1?78:62)*D2R, AX=XP.mode==='axo';
+  let eye, Pm, Vm; const sun=sunDir(e), sk=skyCols(e);
+  if(AX){ const A=XP.axo, ad=[Math.sin(A.az)*Math.cos(A.el),Math.sin(A.el),Math.cos(A.az)*Math.cos(A.el)], tgt=[0,1.2,0], Z=A.zoom*(as<1?1.6:1); eye=V3.add(tgt,V3.sc(ad,80)); Pm=M4.ortho(-Z*as,Z*as,-Z,Z,1,200); Vm=M4.look(eye,tgt,[0,1,0]);
+    gl.clearColor(0.06,0.04,0.08,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); }
+  else { eye=[c.x,c.y,c.z]; const dir=[Math.sin(c.yaw)*Math.cos(c.pitch),Math.sin(c.pitch),-Math.cos(c.yaw)*Math.cos(c.pitch)]; Pm=M4.persp(fov,as,0.05,500); Vm=M4.look(eye,V3.add(eye,dir),[0,1,0]);
+    const Vr=M4.look([0,0,0],dir,[0,1,0]), inv=M4.inv(M4.mul(Pm,Vr));
+    gl.disable(gl.DEPTH_TEST); gl.useProgram(GLX.sky.p); const su=GLX.sky.u; gl.uniformMatrix4fv(su.uInv,false,inv); gl.uniform3fv(su.uSun,sun); gl.uniform3fv(su.uZen,sk.zen); gl.uniform3fv(su.uHor,sk.hor); gl.uniform1f(su.uDay,sk.day); gl.uniform1f(su.uDim,XP.thermal?0.3:1); gl.bindVertexArray(GLX.sq.vao); gl.drawArrays(gl.TRIANGLES,0,6);
+    gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); }
+  const VP=M4.mul(Pm,Vm);
+  const g=new Geo(); buildDyn(g,XP.S); up(GLX.dy,g.t);
+  const rects=stripRects(XP.S,P.L).slice(0,48), rf=new Float32Array(48*4); rects.forEach((r,i)=>rf.set(r,i*4));
+  gl.useProgram(GLX.pr.p); const u=GLX.pr.u; gl.uniformMatrix4fv(u.uVP,false,VP); gl.uniform3fv(u.uSun,sun); gl.uniform3fv(u.uSunC,sk.sunC); gl.uniform3fv(u.uAmb,sk.amb); gl.uniform3fv(u.uCam,eye); gl.uniform3fv(u.uFog,XP.thermal?[.05,.03,.07]:sk.hor); gl.uniform1f(u.uFogD,AX?0:0.006); gl.uniform1i(u.uTh,XP.thermal?1:0); gl.uniform1f(u.uI,Math.min(1,e.ghi/1000));
+  gl.uniform4fv(u.uR,rf); gl.uniform1i(u.uNR,rects.length); gl.uniform1f(u.uH,SPY+0.2);
+  gl.uniform1i(u.uMode,1); const gb=AX?GLX.pl:GLX.gr; gl.bindVertexArray(gb.vao); gl.drawArrays(gl.TRIANGLES,0,gb.n);
+  gl.uniform1i(u.uMode,0); if(!AX){ gl.bindVertexArray(GLX.far.vao); gl.drawArrays(gl.TRIANGLES,0,GLX.far.n); } gl.bindVertexArray(GLX.st.vao); gl.drawArrays(gl.TRIANGLES,0,GLX.st.n); gl.bindVertexArray(GLX.dy.vao); gl.drawArrays(gl.TRIANGLES,0,GLX.dy.n); gl.bindVertexArray(null);
+  // pick the strip tip nearest the centre of view
+  let best=-1,bd=1e9,bp=null; const cw=cv.clientWidth, ch=cv.clientHeight;
+  for(let i=0;i<NE;i++){ const el=ELS[i], L=XP.S[i].ex*P.L, wp=[el.x,SPY+0.3,el.s*(0.2+L)], q=[0,1,2,3].map(r=>VP[r]*wp[0]+VP[r+4]*wp[1]+VP[r+8]*wp[2]+VP[r+12]); if(q[3]<=0.1) continue; const sx=(q[0]/q[3]*0.5+0.5)*cw, sy=(1-(q[1]/q[3]*0.5+0.5))*ch; if(sx<0||sx>cw||sy<0||sy>ch) continue; const d=Math.hypot(sx-cw/2,sy-ch*0.45); if(d<bd){ bd=d; best=i; bp=[sx,sy]; } }
+  XP.pick=best; const tg=$('#tag3d');
+  if(AX){ const wp=[c.x,2.0,c.z], q=[0,1,2,3].map(r=>VP[r]*wp[0]+VP[r+4]*wp[1]+VP[r+8]*wp[2]+VP[r+12]); const sh=shadedAt(c.x,c.z,XP.S,e,P.L,1.3), dn=e.alt>0.02; tg.style.display='block'; tg.style.left=((q[0]/q[3]*0.5+0.5)*cw)+'px'; tg.style.top=((1-(q[1]/q[3]*0.5+0.5))*ch)+'px'; tg.innerHTML=`YOU · ${!dn?'night':sh?'<b style="color:#c9a6ff">in shade</b>':'<b style="color:#ffd34a">in sun</b>'} · W A S D to move`; }
+  else if(best>=0&&bd<Math.min(cw,ch)*0.45){ const s=XP.S[best], th=thrOf(ELS[best],m,p); tg.style.display='block'; tg.style.left=bp[0]+'px'; tg.style.top=bp[1]+'px';
+    const out=s.open===1, cmp=m.sig==='hum'?(s.d<=th?'≤':'>'):(s.d>=th?'≥':'<');
+    tg.innerHTML=`strip ${ELS[best].s>0?'S':'N'}${ELS[best].i+1} · ${sval(m,s.d)} ${cmp} ${sval(m,th)} → <b style="color:${out?'#ff6a2b':'#fff'}">${out?'OUT':'ROLLED'}</b>`; } else tg.style.display='none';
+  XP.hudT-=dt; if(XP.hudT<=0){ XP.hudT=0.12; xpHUD(e,m,p); } }
+function xpHUD(e,m,p){ const S=XP.S, out=S.reduce((a,s)=>a+s.ex,0)/NE, nOut=S.filter(s=>s.open).length, c=XP.cam;
+  const sh=shadedAt(c.x,c.z,S,e,P.L,1.3), dn=e.alt>0.02, onYou=dn?(sh?e.dif:e.ghi):0, area=shadeArea(S,e,P.L);
+  $('#hTime').textContent=fmtH(XP.t); $('#hPlace').textContent=`${LOCS[XP.loc].name} · ${MONTHS[XP.month-1]} · ${m.name}`;
+  $('#hT').textContent=e.T.toFixed(1)+' °C'; $('#hRH').textContent=Math.round(e.rh)+' %'; $('#hI').textContent=Math.round(e.ghi)+' W/m²'+(e.cf<1?' ☁':'');
+  const ci=ELS.findIndex(el=>el.s===1&&el.i===Math.floor(NS/2)), thC=thrOf(ELS[ci],m,p), vv=S[ci].d;
+  $('#hTs').textContent=m.sig==='hum'?`wood ${vv.toFixed(1)} % MC`:`${vv.toFixed(1)} °C`; $('#hThr').textContent=m.sig==='hum'?`≤ ${thC.toFixed(1)} % (centre)`:`≥ ${thC.toFixed(1)} °C (centre)`;
+  const [ra,rb]=m.sig==='hum'?[4,22]:[10,80]; $('#hBar i').style.width=clamp((vv-ra)/(rb-ra),0,1)*100+'%'; $('#hBar b').style.left=clamp((thC-ra)/(rb-ra),0,1)*100+'%'; $('#hBar i').style.background=m.col;
+  $('#spot').textContent=!dn?'NIGHT':sh?'SHADE':'SUN'; $('#spot').style.color=!dn?'#9fb6d0':sh?'#7dffa8':'#ffd23f';
+  $('#spotI').textContent=dn?`${Math.round(onYou)} W/m² on you`:'no sun'; $('#hOut').textContent=`${nOut} / ${NE} strips`; $('#hShade').textContent=dn?`${area.toFixed(0)} m² of shade on the ground`:'';
+  // loop panel
+  if(inView($('#loop'))){ const ip=XP.pick>=0?XP.pick:ci, s=S[ip], th=thrOf(ELS[ip],m,p), out1=s.open===1;
+    $('#lv0').innerHTML=m.sig==='hum'?`air ${Math.round(e.rh)} % RH → wood ${s.d.toFixed(1)} % MC`:`sun ${Math.round(e.ghi)} W/m² → surface ${s.d.toFixed(1)} °C`;
+    $('#lv1').innerHTML=`band ${bandOf(m,p)} ${m.unit} · lag ${Math.round(m.tau*60)} min<br>${XP.tch[ip]!=null?(out1?'out':'rolled')+' since '+fmtH(XP.tch[ip]):'state held'}`;
+    $('#lv2').innerHTML=`threshold ${sval(m,th)} → <b class="${out1?'hl':''}">${out1?'OPEN':'STAY'}</b>`;
+    $('#lv3').innerHTML=`${nOut} of ${NE} strips out · ${(out*P.L).toFixed(1)} m avg`;
+    $('#lv4').innerHTML=dn?`${area.toFixed(0)} m² shade · you: ${sh?'shade':'sun'}`:'night — canopy rolled';
+    const k=Math.floor(performance.now()/700)%5; $$('#loopEl .node').forEach((n,i)=>n.classList.toggle('act',i===k)); } }
+const VIEWS={stand:{x:1.1,y:1.6,z:2.2,yaw:-1.45,pitch:0.3},bench:{x:-2.2,y:1.12,z:-1.45,yaw:Math.PI,pitch:0.12},up:{x:0.2,y:1.6,z:1.1,yaw:-0.4,pitch:1.15},path:{x:0.3,y:1.6,z:14,yaw:0,pitch:0.06},out:{x:11,y:1.7,z:10,yaw:-0.83,pitch:0.04}};
+function xpUI(){ const cv=$('#gl');
+  fillSel($('#xLoc'),CITY_IDS,CITY_IDS.map(k=>LOCS[k].name),XP.loc); fillSel($('#xMon'),[1,2,3,4,5,6,7,8,9,10,11,12],MONTHS,XP.month); fillSel($('#xMat'),MAT_IDS,MAT_IDS.map(k=>MATS[k].name),XP.mat);
+  $('#xLoc').onchange=e=>{ XP.loc=e.target.value; xpPrewarm(); }; $('#xMon').onchange=e=>{ XP.month=+e.target.value; xpPrewarm(); }; $('#xMat').onchange=e=>{ XP.mat=e.target.value; xpPrewarm(); if(XP.thermal) setThermal(true); }; $('#xCl').onchange=e=>{ XP.cloud=e.target.checked; xpPrewarm(); };
+  $('#xT').oninput=e=>{ XP.t=+e.target.value; xpPrewarm(); }; $('#xSp').onchange=e=>{ XP.speed=+e.target.value; };
+  $('#xMore').onclick=()=>$('#hudB').classList.toggle('open');
+  $('#xPlay').onclick=()=>{ XP.run=!XP.run; $('#xPlay').textContent=XP.run?'❚❚':'▶'; };
+  $('#views').onclick=e=>{ const b=e.target.closest('button'); if(!b||!b.dataset.v) return; const v=b.dataset.v; if(v==='axo'){ XP.mode='axo'; if(!XP.thAuto){ XP.thAuto=true; setThermal(true); } } else { XP.mode='fp'; Object.assign(XP.cam,VIEWS[v]); } $$('#views button[data-v]').forEach(x=>x.classList.toggle('on',x===b)); $('#hint').style.opacity=0; };
+  $('#xTh').onclick=()=>setThermal(!XP.thermal);
+  cv.addEventListener('wheel',e=>{ if(XP.mode!=='axo') return; e.preventDefault(); XP.axo.zoom=clamp(XP.axo.zoom*(1+e.deltaY*0.001),4,22); },{passive:false});
+  let drag=null; cv.addEventListener('pointerdown',e=>{ drag=[e.clientX,e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove',e=>{ if(!drag) return; const dx=e.clientX-drag[0], dy=e.clientY-drag[1]; drag=[e.clientX,e.clientY]; if(XP.mode==='axo'){ XP.axo.az-=dx*0.006; XP.axo.el=clamp(XP.axo.el+dy*0.004,0.12,1.5); } else { XP.cam.yaw+=dx*0.0045; XP.cam.pitch=clamp(XP.cam.pitch+dy*0.0045,-1.3,1.45); } if(!XP.dragged){ XP.dragged=true; $('#hint').style.opacity=0; } });
+  cv.addEventListener('pointerup',()=>drag=null); cv.addEventListener('pointercancel',()=>drag=null);
+  const km={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',ShiftLeft:'run'};
+  addEventListener('keydown',e=>{ if(!inView($('#stage'))) return; const k=km[e.code]; if(k){ XP.keys[k]=true; if(k!=='run') e.preventDefault(); if(!XP.dragged){ XP.dragged=true; $('#hint').style.opacity=0; } } });
+  addEventListener('keyup',e=>{ const k=km[e.code]; if(k) XP.keys[k]=false; });
+  $$('#pad button').forEach(b=>{ const k=b.dataset.k; b.addEventListener('pointerdown',e=>{ e.preventDefault(); XP.keys[k]=true; }); for(const ev of ['pointerup','pointerleave','pointercancel']) b.addEventListener(ev,()=>XP.keys[k]=false); }); }
+function setThermal(on){ XP.thermal=on; $('#xTh').classList.toggle('on',on); const m=MATS[XP.mat]; $('#axoLeg').style.display=on?'block':'none'; $('#axoLeg').innerHTML=m.sig==='hum'?`THERMAL VIEW · wood moisture 20 %<span class="gr"></span>4 % · opens ≤ ${m.open} %`:`THERMAL VIEW · surface 20 °C<span class="gr"></span>75 °C · strips open at 40–50 °C`; }
+XP.loadDay=function(cfg){ XP.mode='fp'; XP.loc=cfg.loc; XP.month=cfg.month; XP.mat=cfg.mat; XP.cloud=!!cfg.cloud; XP.p={grad:cfg.grad??60,thrShift:cfg.thrShift||0,band:cfg.band??null}; XP.t=cfg.hour??9; XP.run=true; $('#xPlay').textContent='❚❚';
+  $('#xLoc').value=XP.loc; $('#xMon').value=XP.month; $('#xMat').value=XP.mat; $('#xCl').checked=XP.cloud; $('#xT').value=XP.t; Object.assign(XP.cam,VIEWS.stand); $$('#views button').forEach(x=>x.classList.toggle('on',x.dataset.v==='stand'));
+  xpPrewarm(); $('#stage').scrollIntoView({behavior:'smooth'}); };
+
+/* ================= BOOT ================= */
+function boot(){ $('#figSG').innerHTML=figSG(); $('#figHS').innerHTML=figHS();
+  $$('.ref .add').forEach(b=>{ b.onclick=()=>{ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const fig=b.closest('.fig'); const img=document.createElement('img'); img.src=URL.createObjectURL(f); fig.querySelector('svg')?.remove(); fig.querySelector('img')?.remove(); fig.prepend(img); fig.querySelector('.cap').textContent='photo · credit: ICD/IntCDC University of Stuttgart'; }; inp.click(); }; });
+  initLab(); an3Init(); labFindings(); initPoss(); drawScn(); redrawLab(); try{ xpInit(); }catch(err){ console.error(err); $('#hint').textContent='3D view failed: '+err.message; }
+  let last=performance.now();
+  const loop=now=>{ const dt=Math.min(0.1,(now-last)/1000); last=now; labTick(now); if((inView($('#stage'))||inView($('#loop')))&&!(typeof XR!=='undefined'&&XR.on)) xpFrame(dt); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  let rz=null; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ redrawLab(); drawScn(); },150); });
+  const secs=$$('section[id]'), links=$$('nav.top a'); addEventListener('scroll',()=>{ let cur=''; for(const s of secs){ if(s.getBoundingClientRect().top<innerHeight*0.4) cur=s.id; } links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur)); },{passive:true});
+}
+boot();
+</script>
+<script>
+"use strict";
+/* ================= QUEST 3 · WebXR (immersive-vr) =================
+   Same navigation as the other workshop projects:
+   hands  · thumb–index pinch = walk where you look · thumb–ring = turn left · thumb–pinky = turn right (hysteresis 0.22 / 0.32 of hand size)
+   controllers · trigger = walk · left stick = move · right stick = turn · A = +1 h · B = thermal · X = play/pause · Y = 1:70 model
+   poke panel at your left hip: −1 h · play · +1 h · thermal · 1:70 model, plus live readout (time, surface vs threshold, canopy, your spot)
+   1:70 convention: model scale 1/70 in front of you at table height; the head pose is never scaled.                                  */
+const XR={on:false,session:null,ref:null,layer:null,pos:[1.1,2.2],yaw:0,maq:false,maqM:null,maqInv:null,st:[null,null],press:0,panelT:0,cool:0,last:0,dbg:''};
+const XR_PRESS=.22,XR_RELEASE=.32,XR_WALK=1.3,XR_TURN=40*D2R,MAQ=1/70;
+const qRot=(q,v)=>{const[x,y,z,w]=q,ix=w*v[0]+y*v[2]-z*v[1],iy=w*v[1]+z*v[0]-x*v[2],iz=w*v[2]+x*v[1]-y*v[0],iw=-x*v[0]-y*v[1]-z*v[2];return[ix*w+iw*-x+iy*-z-iz*-y,iy*w+iw*-y+iz*-x-ix*-z,iz*w+iw*-z+ix*-y-iy*-x]};
+const rotY=(a,v)=>[Math.cos(a)*v[0]+Math.sin(a)*v[2],v[1],-Math.sin(a)*v[0]+Math.cos(a)*v[2]];
+function rigM(){const c=Math.cos(XR.yaw),s=Math.sin(XR.yaw);return new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,XR.pos[0],0,XR.pos[1],1])}// rig-local (tracking) → world
+const toW=p=>{const r=rotY(XR.yaw,p);return[r[0]+XR.pos[0],r[1],r[2]+XR.pos[1]]};
+function scaleAt(a,s){return new Float32Array([s,0,0,0,0,s,0,0,0,0,s,0,a[0],a[1],a[2],1])}
+/* ---------- textured quads (panel) ---------- */
+const XVS=`#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in vec2 aU; uniform mat4 uM; out vec2 vU; void main(){ vU=aU; gl_Position=uM*vec4(aP,1.); }`;
+const XFS=`#version 300 es
+precision highp float; in vec2 vU; uniform sampler2D uT; out vec4 o; void main(){ vec4 c=texture(uT,vU); if(c.a<.05) discard; o=c; }`;
+const PW=.36,PH=.27;// panel size (m)
+const PBTN=[['−1 h',()=>xrTime(-1)],['play',()=>{XP.run=!XP.run;$('#xPlay').textContent=XP.run?'❚❚':'▶'}],['+1 h',()=>xrTime(1)],['thermal',()=>setThermal(!XP.thermal)],['1:70',()=>xrMaq()]];
+function xrTime(d){XP.t=((XP.t+d)%24+24)%24;$('#xT').value=XP.t;xpPrewarm()}
+function xrInitGL(){const gl=GLX.gl;if(GLX.tx)return;const mk=(vs,fs)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));gl.attachShader(p,sh)}gl.linkProgram(p);return{p,uM:gl.getUniformLocation(p,'uM'),uT:gl.getUniformLocation(p,'uT')}};
+ GLX.tx=mk(XVS,XFS);const vao=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,b);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,0,0,1, PW,0,0,1,1, PW,PH,0,1,0, 0,0,0,0,1, PW,PH,0,1,0, 0,PH,0,0,0]),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,12);gl.bindVertexArray(null);GLX.pq=vao;
+ GLX.pc=document.createElement('canvas');GLX.pc.width=720;GLX.pc.height=540;GLX.ptex=gl.createTexture();GLX.hand=(()=>{const v=gl.createVertexArray(),bb=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,bb);const st=40;gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,st,12);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.FLOAT,false,st,24);gl.bindVertexArray(null);return{vao:v,b:bb,n:0}})()}
+// panel pose in rig-local space: left hip, tilted toward the visitor
+const PANEL={o:[-.48,.95,-.34],ry:.55,rx:-.55};
+function panelLocal(p){// rig-local point → panel coords (u,v in m, d = distance in front)
+ const q=[p[0]-PANEL.o[0],p[1]-PANEL.o[1],p[2]-PANEL.o[2]];const a=rotY(-PANEL.ry,q);const c=Math.cos(-PANEL.rx),s=Math.sin(-PANEL.rx);return[a[0],a[1]*c-a[2]*s,a[1]*s+a[2]*c]}
+function panelModel(){const cy=Math.cos(PANEL.ry),sy=Math.sin(PANEL.ry),cx=Math.cos(PANEL.rx),sx=Math.sin(PANEL.rx);
+ const Ry=new Float32Array([cy,0,-sy,0,0,1,0,0,sy,0,cy,0,0,0,0,1]),Rx=new Float32Array([1,0,0,0,0,cx,sx,0,0,-sx,cx,0,0,0,0,1]);const T=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,PANEL.o[0],PANEL.o[1],PANEL.o[2],1]);return M4.mul(rigM(),M4.mul(T,M4.mul(Ry,Rx)))}
+function drawPanelTex(hot){const c=GLX.pc,x=c.getContext('2d'),m=MATS[XP.mat],e=XP.e||env(XP.t,XP.month,XP.loc,XP.cloud),S=XP.S,p={...XP.p,cloud:XP.cloud};
+ x.clearRect(0,0,720,540);x.fillStyle='rgba(16,9,22,.9)';x.fillRect(0,0,720,540);x.strokeStyle='rgba(255,140,26,.8)';x.lineWidth=3;x.strokeRect(2,2,716,536);
+ const ci=ELS.findIndex(el=>el.s===1&&el.i===Math.floor(NS/2)),v=S[ci].d,th=thrOf(ELS[ci],m,p),nOut=S.filter(s=>s.open).length;const hp=XR.head||[XR.pos[0],1.6,XR.pos[1]];const sh=shadedAt(hp[0],hp[2],S,e,P.L,1.3),dn=e.alt>0.02;
+ x.fillStyle='#fff';x.font='700 64px ui-monospace,Menlo,monospace';x.fillText(fmtH(XP.t),24,74);x.font='26px ui-monospace,Menlo,monospace';x.fillStyle='rgba(255,236,224,.7)';x.fillText(`${LOCS[XP.loc].name} · ${MONTHS[XP.month-1]} · ${m.name}`,24,112);
+ x.fillStyle=m.col;x.fillText(`${m.sig==='hum'?'wood':'surface'} ${sval(m,v)}  ${m.sig==='hum'?(v<=th?'≤':'>'):(v>=th?'≥':'<')}  ${sval(m,th)}`,24,156);
+ x.fillStyle='#ffb347';x.fillText(`canopy out ${nOut} / ${NE}`,24,196);x.fillStyle=!dn?'#9fb6d0':sh?'#7dffa8':'#ffd23f';x.fillText(`you: ${!dn?'night':sh?'SHADE':'SUN'}${XP.run?'':'  · paused'}`,24,236);
+ x.fillStyle='rgba(255,236,224,.55)';x.font='19px ui-monospace,Menlo,monospace';x.fillText('pinch index = walk · ring = left · pinky = right',24,282);
+ const bw=128,bh=150,gy=330;PBTN.forEach(([t],i)=>{const bx=12+i*140;const on=(t==='thermal'&&XP.thermal)||(t==='1:70'&&XR.maq)||(t==='play'&&!XP.run);x.fillStyle=hot===i?'#ff8c1a':on?'#e2421c':'#2a1d30';x.fillRect(bx,gy,bw,bh);x.strokeStyle='rgba(255,255,255,.35)';x.strokeRect(bx,gy,bw,bh);
+  x.fillStyle=hot===i||on?'#1a0b05':'#fff';x.font='700 32px ui-monospace,Menlo,monospace';x.textAlign='center';x.fillText(t==='play'?(XP.run?'❚❚':'▶'):t,bx+bw/2,gy+bh/2+11);x.textAlign='left'});
+ const gl=GLX.gl;gl.bindTexture(gl.TEXTURE_2D,GLX.ptex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
+// button hit: panel uv → index (canvas 720×540 maps to PW×PH, origin bottom-left in panel space)
+function panelHit(u,v){const px=u/PW*720,py=(1-v/PH)*540;if(py<330||py>480)return -1;const i=Math.floor((px-12)/140);if(i<0||i>=PBTN.length)return -1;return(px-12-i*140)<=128?i:-1}
+function xrMaq(){XR.maq=!XR.maq;if(XR.maq){const h=XR.head||[XR.pos[0],1.6,XR.pos[1]],f=XR.fwd||[0,0,-1];const a=[h[0]+f[0]*.65,.85,h[2]+f[2]*.65];XR.maqM=scaleAt(a,MAQ);XR.maqInv=M4.inv(XR.maqM)}}
+/* ---------- gestures ---------- */
+const JN={wrist:'wrist',thumb:'thumb-tip',index:'index-finger-tip',ring:'ring-finger-tip',pinky:'pinky-finger-tip',midBase:'middle-finger-phalanx-proximal'};
+function handPts(frame,src){const h=src.hand;if(!h)return null;const o={};for(const k in JN){const j=h.get(JN[k]);const p=j&&frame.getJointPose(j,XR.ref);if(!p)return null;const t=p.transform.position;o[k]=[t.x,t.y,t.z]}return o}
+function gesture(st,pts){if(!pts){st.walk=st.right=st.left=false;return}const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),size=Math.max(1e-4,d(pts.wrist,pts.midBase));const n={walk:d(pts.thumb,pts.index)/size,right:d(pts.thumb,pts.pinky)/size,left:d(pts.thumb,pts.ring)/size};
+ for(const k of['walk','right','left']){if(st[k]){if(n[k]>XR_RELEASE)st[k]=false}else if(n[k]<XR_PRESS)st[k]=true}}
+/* ---------- render one view ---------- */
+function xrView(VPw,Vw,Pm,eyeW,e,sk){const gl=GLX.gl,sun=sunDir(e);
+ // sky (rotation only)
+ const Vr=new Float32Array(Vw);Vr[12]=Vr[13]=Vr[14]=0;const inv=M4.inv(M4.mul(Pm,Vr));
+ gl.disable(gl.DEPTH_TEST);gl.useProgram(GLX.sky.p);const su=GLX.sky.u;gl.uniformMatrix4fv(su.uInv,false,inv);gl.uniform3fv(su.uSun,sun);gl.uniform3fv(su.uZen,sk.zen);gl.uniform3fv(su.uHor,sk.hor);gl.uniform1f(su.uDay,sk.day);gl.uniform1f(su.uDim,XP.thermal?0.3:1);gl.bindVertexArray(GLX.sq.vao);gl.drawArrays(gl.TRIANGLES,0,6);gl.enable(gl.DEPTH_TEST);
+ const VP=XR.maq?M4.mul(VPw,XR.maqM):VPw;const eye=XR.maq?(()=>{const m=XR.maqInv;return[m[0]*eyeW[0]+m[4]*eyeW[1]+m[8]*eyeW[2]+m[12],m[1]*eyeW[0]+m[5]*eyeW[1]+m[9]*eyeW[2]+m[13],m[2]*eyeW[0]+m[6]*eyeW[1]+m[10]*eyeW[2]+m[14]]})():eyeW;
+ gl.useProgram(GLX.pr.p);const u=GLX.pr.u;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uSun,sun);gl.uniform3fv(u.uSunC,sk.sunC);gl.uniform3fv(u.uAmb,sk.amb);gl.uniform3fv(u.uCam,eye);gl.uniform3fv(u.uFog,XP.thermal?[.05,.03,.07]:sk.hor);gl.uniform1f(u.uFogD,XR.maq?0:0.006);gl.uniform1i(u.uTh,XP.thermal?1:0);gl.uniform1f(u.uI,Math.min(1,e.ghi/1000));
+ gl.uniform4fv(u.uR,XR.rf);gl.uniform1i(u.uNR,XR.nr);gl.uniform1f(u.uH,SPY+0.2);
+ gl.uniform1i(u.uMode,1);const gb=XR.maq?GLX.pl:GLX.gr;gl.bindVertexArray(gb.vao);gl.drawArrays(gl.TRIANGLES,0,gb.n);
+ gl.uniform1i(u.uMode,0);if(!XR.maq){gl.bindVertexArray(GLX.far.vao);gl.drawArrays(gl.TRIANGLES,0,GLX.far.n)}gl.bindVertexArray(GLX.st.vao);gl.drawArrays(gl.TRIANGLES,0,GLX.st.n);gl.bindVertexArray(GLX.dy.vao);gl.drawArrays(gl.TRIANGLES,0,GLX.dy.n);
+ // hands / controllers (never scaled)
+ if(GLX.hand.n){gl.uniformMatrix4fv(u.uVP,false,VPw);gl.uniform3fv(u.uCam,eyeW);gl.uniform1i(u.uNR,0);gl.uniform1i(u.uTh,0);gl.bindVertexArray(GLX.hand.vao);gl.drawArrays(gl.TRIANGLES,0,GLX.hand.n)}
+ // panel
+ gl.useProgram(GLX.tx.p);gl.uniformMatrix4fv(GLX.tx.uM,false,M4.mul(VPw,panelModel()));gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,GLX.ptex);gl.uniform1i(GLX.tx.uT,0);gl.bindVertexArray(GLX.pq);gl.drawArrays(gl.TRIANGLES,0,6);gl.bindVertexArray(null)}
+/* ---------- frame ---------- */
+function xrFrame(t,frame){const s=frame.session;s.requestAnimationFrame(xrFrame);const dt=Math.min(.05,XR.last?(t-XR.last)/1000:.016);XR.last=t;const gl=GLX.gl,m=MATS[XP.mat],p={...XP.p,cloud:XP.cloud};
+ // simulation (same as the desktop view)
+ if(XP.run){const dh=dt*XP.speed,n=Math.max(1,Math.ceil(dh/0.02));for(let k=0;k<n;k++){XP.t+=dh/n;const e=env(XP.t,XP.month,XP.loc,XP.cloud);const o0=XP.S.map(q=>q.open);stepState(XP.S,e,dh/n,m,p);XP.S.forEach((q,i)=>{if(q.open!==o0[i])XP.tch[i]=XP.t})}if(XP.t>=24)XP.t-=24;$('#xT').value=XP.t}
+ XP.walker+=dt;const e=env(XP.t,XP.month,XP.loc,XP.cloud);XP.e=e;const sk=skyCols(e);
+ const pose=frame.getViewerPose(XR.ref);if(!pose)return;const hq=pose.transform.orientation,hp=pose.transform.position;const hq4=[hq.x,hq.y,hq.z,hq.w];
+ const fL=qRot(hq4,[0,0,-1]);let fw=rotY(XR.yaw,[fL[0],0,fL[2]]);const fl=Math.hypot(fw[0],fw[2])||1;fw=[fw[0]/fl,0,fw[2]/fl];XR.fwd=fw;XR.head=toW([hp.x,hp.y,hp.z]);
+ // input: hands, controllers
+ let walk=0,turn=0,strafe=[0,0];const hg=new Geo(),tips=[];let handSeen=false;
+ for(const src of s.inputSources){const i=src.handedness==='left'?0:1;
+  if(src.hand){const pts=handPts(frame,src);XR.st[i]=XR.st[i]||{walk:false,right:false,left:false};gesture(XR.st[i],pts);if(pts){handSeen=true;tips.push(pts.index);
+    for(const k in JN){const w=toW(pts[k]);const r=k==='index'?.011:.008;hg.box(w[0]-r,w[1]-r,w[2]-r,w[0]+r,w[1]+r,w[2]+r,k==='index'?[1,.55,.17,1]:[.95,.9,.85,1])}}}
+  else if(src.gamepad&&src.gripSpace){const gp=src.gamepad,b=gp.buttons,ax=gp.axes;const gpose=frame.getPose(src.gripSpace,XR.ref);if(gpose){const t3=gpose.transform.position,tip=qRot([gpose.transform.orientation.x,gpose.transform.orientation.y,gpose.transform.orientation.z,gpose.transform.orientation.w],[0,0,-.06]);const tp=[t3.x+tip[0],t3.y+tip[1],t3.z+tip[2]];tips.push(tp);const w=toW(tp);hg.box(w[0]-.015,w[1]-.015,w[2]-.015,w[0]+.015,w[1]+.015,w[2]+.015,[1,.55,.17,1])}
+   if(b[0]&&b[0].pressed)walk=1;const sx=ax[2]||0,sy=ax[3]||0;if(i===0){if(Math.abs(sy)>.2)walk=-sy;if(Math.abs(sx)>.2)strafe=[sx,0]}else if(Math.abs(sx)>.2)turn=-sx;
+   XR.btn=XR.btn||{};const fire=(k,on,fn)=>{if(on&&!XR.btn[k])fn();XR.btn[k]=on};if(i===1){fire('A',b[4]&&b[4].pressed,()=>xrTime(1));fire('B',b[5]&&b[5].pressed,()=>setThermal(!XP.thermal))}else{fire('X',b[4]&&b[4].pressed,PBTN[1][1]);fire('Y',b[5]&&b[5].pressed,xrMaq)}}}
+ for(const st of XR.st)if(st){if(st.walk)walk=1;else if(st.right)turn=-1;else if(st.left)turn=1}
+ const sp=XR_WALK*(XR.maq?.35:1);if(walk){XR.pos[0]+=fw[0]*sp*dt*walk;XR.pos[1]+=fw[2]*sp*dt*walk}if(strafe[0]){XR.pos[0]+=-fw[2]*sp*dt*strafe[0];XR.pos[1]+=fw[0]*sp*dt*strafe[0]}
+ if(turn){const hw=XR.head,d=XR_TURN*dt*turn;XR.yaw+=d;const hl=rotY(XR.yaw,[hp.x,0,hp.z]);XR.pos=[hw[0]-hl[0],hw[2]-hl[2]]}
+ XR.pos[0]=clamp(XR.pos[0],-40,40);XR.pos[1]=clamp(XR.pos[1],-40,40);
+ // poke panel
+ XR.cool-=dt;let hot=-1;for(const tp of tips){const q=panelLocal(tp);if(q[0]>=0&&q[0]<=PW&&q[1]>=0&&q[1]<=PH&&Math.abs(q[2])<.03){const h=panelHit(q[0],q[1]);if(h>=0){hot=h;if(q[2]<.012&&XR.cool<=0){PBTN[h][1]();XR.cool=.6}}}}
+ XR.panelT-=dt;if(XR.panelT<=0||hot!==XR.hot){XR.panelT=.25;XR.hot=hot;drawPanelTex(hot)}
+ // geometry for this frame
+ const g=new Geo();buildDyn(g,XP.S);up(GLX.dy,g.t);up(GLX.hand,hg.t);const rects=stripRects(XP.S,P.L).slice(0,48);XR.rf=new Float32Array(48*4);rects.forEach((r,i)=>XR.rf.set(r,i*4));XR.nr=rects.length;
+ const L=s.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const Ri=M4.inv(rigM());
+ for(const view of pose.views){const vp=L.getViewport(view);gl.viewport(vp.x,vp.y,vp.width,vp.height);const Vw=M4.mul(new Float32Array(view.transform.inverse.matrix),Ri),Pm=new Float32Array(view.projectionMatrix);const ep=view.transform.position;xrView(M4.mul(Pm,Vw),Vw,Pm,toW([ep.x,ep.y,ep.z]),e,sk)}
+ XR.dbg=`${handSeen?'hands':'controllers'} · ${walk?'walk':turn?(turn>0?'turn left':'turn right'):'—'}${XR.maq?' · 1:70':''}`}
+/* ---------- enter / exit ---------- */
+async function xrEnter(){if(XR.on){XR.session.end();return}const gl=GLX.gl;if(!gl)return;try{xrInitGL();await gl.makeXRCompatible();
+ const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});XR.session=s;
+ s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl,{antialias:true})});try{XR.ref=await s.requestReferenceSpace('local-floor')}catch(_){XR.ref=await s.requestReferenceSpace('local')}
+ const c=XP.cam;XR.pos=[c.x,c.z];XR.yaw=-c.yaw;XR.maq=false;XR.on=true;XR.last=0;$('#xVR').textContent='Exit VR';$('#xVR').classList.add('on');drawPanelTex(-1);
+ s.addEventListener('end',()=>{XR.on=false;XR.session=null;$('#xVR').textContent='VR · Quest 3';$('#xVR').classList.remove('on');GLX.gl.bindFramebuffer(GLX.gl.FRAMEBUFFER,null)});
+ s.requestAnimationFrame(xrFrame)}catch(err){console.error(err);$('#hint').style.opacity=1;$('#hint').textContent='VR could not start: '+err.message}}
+(function xrUI(){const box=$('#views');const b=document.createElement('button');b.id='xVR';b.textContent='VR · Quest 3';b.title='Open this page in the Quest 3 Browser over HTTPS (e.g. GitHub Pages)';box.appendChild(b);b.onclick=xrEnter;
+ const help=document.createElement('p');help.className='lede';help.style.fontSize='14px';help.innerHTML='<b>Quest 3:</b> open this page in the Quest Browser (HTTPS link) and press <b>VR · Quest 3</b>. Hands: pinch <b>thumb + index</b> to walk where you look, <b>thumb + ring</b> to turn left, <b>thumb + pinky</b> to turn right; touch the panel at your left hip for −1 h · play · +1 h · thermal · 1:70 model. Controllers: trigger or left stick walks, right stick turns, A = +1 h, B = thermal, X = play/pause, Y = 1:70 model.';$('#xpHead').appendChild(help);
+ const set=ok=>{b.disabled=!ok;if(!ok){b.textContent='VR n/a';b.title='No immersive-vr here: open in the Quest 3 Browser over HTTPS'}};
+ if(!navigator.xr)set(false);else navigator.xr.isSessionSupported('immersive-vr').then(set).catch(()=>set(false))})();
+
+</script>
+</body>
+</html>
