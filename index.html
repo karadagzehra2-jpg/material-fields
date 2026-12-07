@@ -1227,7 +1227,7 @@ function drawPanelTex(hot){const c=GLX.pc,x=c.getContext('2d'),m=MATS[XP.mat],e=
  x.fillStyle='#fff';x.font='700 64px ui-monospace,Menlo,monospace';x.fillText(fmtH(XP.t),24,74);x.font='26px ui-monospace,Menlo,monospace';x.fillStyle='rgba(255,236,224,.7)';x.fillText(`${LOCS[XP.loc].name} · ${MONTHS[XP.month-1]} · ${m.name}`,24,112);
  x.fillStyle=m.col;x.fillText(`${m.sig==='hum'?'wood':'surface'} ${sval(m,v)}  ${m.sig==='hum'?(v<=th?'≤':'>'):(v>=th?'≥':'<')}  ${sval(m,th)}`,24,156);
  x.fillStyle='#ffb347';x.fillText(`canopy out ${nOut} / ${NE}`,24,196);x.fillStyle=!dn?'#9fb6d0':sh?'#7dffa8':'#ffd23f';x.fillText(`you: ${!dn?'night':sh?'SHADE':'SUN'}${XP.run?'':'  · paused'}`,24,236);
- x.fillStyle='rgba(255,236,224,.55)';x.font='19px ui-monospace,Menlo,monospace';x.fillText('pinch index = walk · ring = left · pinky = right',24,282);
+ x.fillStyle='rgba(255,236,224,.55)';x.font='19px ui-monospace,Menlo,monospace';x.fillText(XR.on&&XR.dbg?('▸ '+XR.dbg):'pinch index = walk · ring = left · pinky = right',24,282);
  const bw=128,bh=150,gy=330;PBTN.forEach(([t],i)=>{const bx=12+i*140;const on=(t==='thermal'&&XP.thermal)||(t==='1:70'&&XR.maq)||(t==='play'&&!XP.run);x.fillStyle=hot===i?'#ff8c1a':on?'#e2421c':'#2a1d30';x.fillRect(bx,gy,bw,bh);x.strokeStyle='rgba(255,255,255,.35)';x.strokeRect(bx,gy,bw,bh);
   x.fillStyle=hot===i||on?'#1a0b05':'#fff';x.font='700 32px ui-monospace,Menlo,monospace';x.textAlign='center';x.fillText(t==='play'?(XP.run?'❚❚':'▶'):t,bx+bw/2,gy+bh/2+11);x.textAlign='left'});
  const gl=GLX.gl;gl.bindTexture(gl.TEXTURE_2D,GLX.ptex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
@@ -1244,7 +1244,7 @@ function xrView(VPw,Vw,Pm,eyeW,e,sk){const gl=GLX.gl,sun=sunDir(e);
  // sky (rotation only)
  const Vr=new Float32Array(Vw);Vr[12]=Vr[13]=Vr[14]=0;const inv=M4.inv(M4.mul(Pm,Vr));
  gl.disable(gl.DEPTH_TEST);gl.useProgram(GLX.sky.p);const su=GLX.sky.u;gl.uniformMatrix4fv(su.uInv,false,inv);gl.uniform3fv(su.uSun,sun);gl.uniform3fv(su.uZen,sk.zen);gl.uniform3fv(su.uHor,sk.hor);gl.uniform1f(su.uDay,sk.day);gl.uniform1f(su.uDim,XP.thermal?0.3:1);gl.bindVertexArray(GLX.sq.vao);gl.drawArrays(gl.TRIANGLES,0,6);gl.enable(gl.DEPTH_TEST);
- const VP=XR.maq?M4.mul(VPw,XR.maqM):VPw;const eye=XR.maq?(()=>{const m=XR.maqInv;return[m[0]*eyeW[0]+m[4]*eyeW[1]+m[8]*eyeW[2]+m[12],m[1]*eyeW[0]+m[5]*eyeW[1]+m[9]*eyeW[2]+m[13],m[2]*eyeW[0]+m[6]*eyeW[1]+m[10]*eyeW[2]+m[14]]})():eyeW;
+ const RM=XR.maq?XR.maqM:M4.mul(scaleAt([0,0,0],SCALE.ROOT),scaleAt([0,0,0],SCALE.MODEL));const VP=M4.mul(VPw,RM);const eye=XR.maq?(()=>{const m=XR.maqInv;return[m[0]*eyeW[0]+m[4]*eyeW[1]+m[8]*eyeW[2]+m[12],m[1]*eyeW[0]+m[5]*eyeW[1]+m[9]*eyeW[2]+m[13],m[2]*eyeW[0]+m[6]*eyeW[1]+m[10]*eyeW[2]+m[14]]})():eyeW;
  gl.useProgram(GLX.pr.p);const u=GLX.pr.u;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uSun,sun);gl.uniform3fv(u.uSunC,sk.sunC);gl.uniform3fv(u.uAmb,sk.amb);gl.uniform3fv(u.uCam,eye);gl.uniform3fv(u.uFog,XP.thermal?[.05,.03,.07]:sk.hor);gl.uniform1f(u.uFogD,XR.maq?0:0.006);gl.uniform1i(u.uTh,XP.thermal?1:0);gl.uniform1f(u.uI,Math.min(1,e.ghi/1000));
  gl.uniform4fv(u.uR,XR.rf);gl.uniform1i(u.uNR,XR.nr);gl.uniform1f(u.uH,SPY+0.2);
  gl.uniform1i(u.uMode,1);const gb=XR.maq?GLX.pl:GLX.gr;gl.bindVertexArray(gb.vao);gl.drawArrays(gl.TRIANGLES,0,gb.n);
@@ -1268,7 +1268,7 @@ function xrFrame(t,frame){const s=frame.session;s.requestAnimationFrame(xrFrame)
   else if(src.gamepad&&src.gripSpace){const gp=src.gamepad,b=gp.buttons,ax=gp.axes;const gpose=frame.getPose(src.gripSpace,XR.ref);if(gpose){const t3=gpose.transform.position,tip=qRot([gpose.transform.orientation.x,gpose.transform.orientation.y,gpose.transform.orientation.z,gpose.transform.orientation.w],[0,0,-.06]);const tp=[t3.x+tip[0],t3.y+tip[1],t3.z+tip[2]];tips.push(tp);const w=toW(tp);hg.box(w[0]-.015,w[1]-.015,w[2]-.015,w[0]+.015,w[1]+.015,w[2]+.015,[1,.55,.17,1])}
    if(b[0]&&b[0].pressed)walk=1;const sx=ax[2]||0,sy=ax[3]||0;if(i===0){if(Math.abs(sy)>.2)walk=-sy;if(Math.abs(sx)>.2)strafe=[sx,0]}else if(Math.abs(sx)>.2)turn=-sx;
    XR.btn=XR.btn||{};const fire=(k,on,fn)=>{if(on&&!XR.btn[k])fn();XR.btn[k]=on};if(i===1){fire('A',b[4]&&b[4].pressed,()=>xrTime(1));fire('B',b[5]&&b[5].pressed,()=>setThermal(!XP.thermal))}else{fire('X',b[4]&&b[4].pressed,PBTN[1][1]);fire('Y',b[5]&&b[5].pressed,xrMaq)}}}
- for(const st of XR.st)if(st){if(st.walk)walk=1;else if(st.right)turn=-1;else if(st.left)turn=1}
+ const ga=GRES(XR.st);XR.act=ga;if(ga){if(ga.k==='walk')walk=1;else if(ga.k==='right')turn=-1;else turn=1}if(handSeen)XR.handSeen=true;
  const sp=XR_WALK*(XR.maq?.35:1);if(walk){XR.pos[0]+=fw[0]*sp*dt*walk;XR.pos[1]+=fw[2]*sp*dt*walk}if(strafe[0]){XR.pos[0]+=-fw[2]*sp*dt*strafe[0];XR.pos[1]+=fw[0]*sp*dt*strafe[0]}
  if(turn){const hw=XR.head,d=XR_TURN*dt*turn;XR.yaw+=d;const hl=rotY(XR.yaw,[hp.x,0,hp.z]);XR.pos=[hw[0]-hl[0],hw[2]-hl[2]]}
  XR.pos[0]=clamp(XR.pos[0],-40,40);XR.pos[1]=clamp(XR.pos[1],-40,40);
@@ -1279,18 +1279,63 @@ function xrFrame(t,frame){const s=frame.session;s.requestAnimationFrame(xrFrame)
  const g=new Geo();buildDyn(g,XP.S);up(GLX.dy,g.t);up(GLX.hand,hg.t);const rects=stripRects(XP.S,P.L).slice(0,48);XR.rf=new Float32Array(48*4);rects.forEach((r,i)=>XR.rf.set(r,i*4));XR.nr=rects.length;
  const L=s.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const Ri=M4.inv(rigM());
  for(const view of pose.views){const vp=L.getViewport(view);gl.viewport(vp.x,vp.y,vp.width,vp.height);const Vw=M4.mul(new Float32Array(view.transform.inverse.matrix),Ri),Pm=new Float32Array(view.projectionMatrix);const ep=view.transform.position;xrView(M4.mul(Pm,Vw),Vw,Pm,toW([ep.x,ep.y,ep.z]),e,sk)}
- XR.dbg=`${handSeen?'hands':'controllers'} · ${walk?'walk':turn?(turn>0?'turn left':'turn right'):'—'}${XR.maq?' · 1:70':''}`}
+ XR.dbg=`${handSeen?'hands':'controllers'} · ${walk?'walk':turn?(turn>0?'turn left':'turn right'):'—'}${XR.maq?' · 1:70':''}`;XR.walkV=walk?sp*Math.abs(walk):0;XR.turnV=turn?40:0;
+ if(t-(XR.dbgT||0)>250){XR.dbgT=t;const el=document.getElementById('xDbgT');if(el)el.innerHTML=`XR: immersive-vr · session on<br>hands: ${handSeen?'WebXR hand tracking ✓':'not detected'}<br>active: ${XR.act?XR.act.hand+' hand · '+XR.act.k:walk?'controller · walk':'—'}<br>forward ${XR.walkV.toFixed(1)} m/s · turn ${XR.turnV}°/s<br>scale: ${XR.maq?'1:70 model (root ×1)':'model 1:70 · root ×70'} · eye = XR head pose<br>gesture tests ${typeof GTEST!=='undefined'?GTEST:''}`}}
 /* ---------- enter / exit ---------- */
 async function xrEnter(){if(XR.on){XR.session.end();return}const gl=GLX.gl;if(!gl)return;try{xrInitGL();await gl.makeXRCompatible();
  const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});XR.session=s;
  s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl,{antialias:true})});try{XR.ref=await s.requestReferenceSpace('local-floor')}catch(_){XR.ref=await s.requestReferenceSpace('local')}
  const c=XP.cam;XR.pos=[c.x,c.z];XR.yaw=-c.yaw;XR.maq=false;XR.on=true;XR.last=0;$('#xVR').textContent='Exit VR';$('#xVR').classList.add('on');drawPanelTex(-1);
  s.addEventListener('end',()=>{XR.on=false;XR.session=null;$('#xVR').textContent='VR · Quest 3';$('#xVR').classList.remove('on');GLX.gl.bindFramebuffer(GLX.gl.FRAMEBUFFER,null)});
- s.requestAnimationFrame(xrFrame)}catch(err){console.error(err);$('#hint').style.opacity=1;$('#hint').textContent='VR could not start: '+err.message}}
+ XR.handSeen=false;setTimeout(()=>{if(XR.on&&!XR.handSeen){const el=document.getElementById('xDbgT');if(el)el.insertAdjacentHTML('beforeend','<br><span style="color:#ffcf5a">No hands detected: enable hand tracking in Quest settings (or use controllers).</span>')}},6000);s.requestAnimationFrame(xrFrame)}catch(err){console.error(err);$('#hint').style.opacity=1;$('#hint').textContent='VR could not start: '+err.message}}
 (function xrUI(){const box=$('#views');const b=document.createElement('button');b.id='xVR';b.textContent='VR · Quest 3';b.title='Open this page in the Quest 3 Browser over HTTPS (e.g. GitHub Pages)';box.appendChild(b);b.onclick=xrEnter;
- const help=document.createElement('p');help.className='lede';help.style.fontSize='14px';help.innerHTML='<b>Quest 3:</b> open this page in the Quest Browser (HTTPS link) and press <b>VR · Quest 3</b>. Hands: pinch <b>thumb + index</b> to walk where you look, <b>thumb + ring</b> to turn left, <b>thumb + pinky</b> to turn right; touch the panel at your left hip for −1 h · play · +1 h · thermal · 1:70 model. Controllers: trigger or left stick walks, right stick turns, A = +1 h, B = thermal, X = play/pause, Y = 1:70 model.';$('#xpHead').appendChild(help);
+ const help=document.createElement('p');help.className='lede';help.style.fontSize='14px';help.innerHTML='<b>Quest 3:</b> open this page in the Quest Browser (HTTPS link) and press <b>VR · Quest 3</b>. Hands: pinch <b>thumb + index</b> to walk where you look, <b>thumb + ring</b> to turn left, <b>thumb + pinky</b> to turn right; touch the panel at your left hip for −1 h · play · +1 h · thermal · 1:70 model. Controllers: trigger or left stick walks, right stick turns, A = +1 h, B = thermal, X = play/pause, Y = 1:70 model. <b>Desktop without a headset:</b> press <b>Start Camera</b> and use the same pinches in front of your webcam (MediaPipe, processed on this device only).';$('#xpHead').appendChild(help);
  const set=ok=>{b.disabled=!ok;if(!ok){b.textContent='VR n/a';b.title='No immersive-vr here: open in the Quest 3 Browser over HTTPS'}};
  if(!navigator.xr)set(false);else navigator.xr.isSessionSupported('immersive-vr').then(set).catch(()=>set(false))})();
+
+/* ================= spec additions: desktop webcam (MediaPipe) + debug panel + gesture self-test =================
+   One gesture engine for both trackers: gesture(state, points) with points {wrist, midBase, thumb, index, ring, pinky}
+   (WebXR joint positions in VR, MediaPipe landmarks 0/9/4/8/16/20 on the desktop). Distances are divided by the
+   wrist → middle-knuckle length (hand-size normalised), hysteresis 0.22 press / 0.32 release, priority walk > right > left. */
+const GRES=ss=>{for(const k of['walk','right','left'])for(let i=0;i<ss.length;i++)if(ss[i]&&ss[i][k])return{k,hand:i===0?'left':'right'};return null};
+// automated gesture tests (run once on load; result shown in the debug panel and the console)
+const GTEST=(()=>{const H=(tip)=>{const p={wrist:[0,0,0],midBase:[0,.09,0],thumb:[.05,.1,0],index:[-.02,.17,0],ring:[-.06,.14,0],pinky:[-.08,.12,0]};if(tip)p.thumb=p[tip].map((v,i)=>v+(i===0?.004:0));return p};
+ const T=[];const st=()=>({walk:false,right:false,left:false});let s;
+ s=st();gesture(s,H(null));T.push(['open hand → none',!s.walk&&!s.right&&!s.left]);
+ s=st();gesture(s,H('index'));T.push(['thumb+index → walk',s.walk]);
+ s=st();gesture(s,H('pinky'));T.push(['thumb+pinky → right',s.right&&!s.walk]);
+ s=st();gesture(s,H('ring'));T.push(['thumb+ring → left',s.left]);
+ s=st();gesture(s,H('index'));const mid=H(null);mid.thumb=[mid.index[0]+.025,mid.index[1],0];gesture(s,mid);T.push(['hysteresis holds between 0.22 and 0.32',s.walk]);
+ s=st();gesture(s,H('index'));gesture(s,null);T.push(['hand lost → stop',!s.walk]);
+ const a={walk:true,right:false,left:false},b={walk:false,right:true,left:false};T.push(['priority walk > right',GRES([b,a]).k==='walk']);
+ const ok=T.filter(t=>t[1]).length;console.log('[gesture tests]',T.map(t=>(t[1]?'✓ ':'✗ ')+t[0]).join(' | '));return `${ok}/${T.length}`})();
+// 1:70 convention, stated explicitly: the pavilion is authored as a 1:70 model (MODEL = 1/70) and shown through ROOT = ×70,
+// so 1 scene unit = 1 m for the visitor; the head pose from WebXR is never multiplied by 1/70. "1:70 model" sets ROOT = 1
+// and places the model at table height in front of you (eye 1.60 m ↔ 1.60/70 ≈ 0.02286 model units).
+const SCALE={MODEL:1/70,ROOT:70,EYE:1.6};
+/* ---------- UI: Start/Stop Camera, Reset Position, debug panel, webcam preview ---------- */
+const CAM={on:false,lm:null,stream:null,err:'',hands:0,st:[{walk:false,right:false,left:false},{walk:false,right:false,left:false}],lastVT:-1,act:null};
+(function(){const box=$('#views');[['xCam','Start Camera'],['xCamStop','Stop Camera'],['xReset','Reset Position']].forEach(([id,t])=>{const b=document.createElement('button');b.id=id;b.textContent=t;box.appendChild(b)});
+ const st=document.createElement('style');st.textContent='#xDbg{right:38px;top:250px;width:250px}#xDbg .box{font-size:11px;line-height:1.55}#xCamV,#xCamO{position:absolute;right:38px;top:420px;width:220px;transform:scaleX(-1);border-radius:3px;display:none;z-index:3}#xCamO{pointer-events:none;z-index:4}@media (max-width:980px){#xDbg{display:none}}';document.head.appendChild(st);
+ const d=document.createElement('div');d.className='hud';d.id='xDbg';d.innerHTML='<div class="box"><div style="opacity:.7">STATUS · DEBUG</div><div id="xDbgT"></div></div>';$('#stage').appendChild(d);
+ const v=document.createElement('video');v.id='xCamV';v.playsInline=true;v.muted=true;const o=document.createElement('canvas');o.id='xCamO';$('#stage').append(v,o);
+ $('#xCam').onclick=startCam;$('#xCamStop').onclick=stopCam;$('#xReset').onclick=()=>{if(XR.on){XR.pos=[VIEWS.stand.x,VIEWS.stand.z];XR.yaw=-VIEWS.stand.yaw;XR.maq=false}else{XP.mode='fp';Object.assign(XP.cam,VIEWS.stand);$$('#views button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v==='stand'))}}})();
+async function startCam(){if(XR.on)return;if(!confirm('Webcam access will be requested for hand tracking. Frames are processed on this device only. Continue?'))return;
+ try{CAM.err='loading MediaPipe…';const v=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');const fs=await v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  CAM.lm=CAM.lm||await v.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:2});
+  CAM.stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480}});const vid=$('#xCamV');vid.srcObject=CAM.stream;await vid.play();CAM.on=true;CAM.err='';vid.style.display=$('#xCamO').style.display='block';XP.mode='fp';$('#hint').style.opacity=0}
+ catch(e){CAM.on=false;CAM.err='Camera error: '+(e.message||e)}}
+function stopCam(){CAM.on=false;CAM.stream&&CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null;$('#xCamV').style.display=$('#xCamO').style.display='none';CAM.st.forEach(s=>gesture(s,null));CAM.hands=0;CAM.act=null}
+function camFrame(){const vid=$('#xCamV');if(!CAM.on||!CAM.lm||vid.readyState<2||vid.currentTime===CAM.lastVT)return;CAM.lastVT=vid.currentTime;const res=CAM.lm.detectForVideo(vid,performance.now()),Ls=res.landmarks||[],hd=res.handednesses||res.handedness||[];CAM.hands=Ls.length;
+ const ov=$('#xCamO');ov.width=vid.videoWidth;ov.height=vid.videoHeight;const x=ov.getContext('2d');x.clearRect(0,0,ov.width,ov.height);const seen=[false,false];
+ Ls.forEach((l,h)=>{const side=(hd[h]&&hd[h][0]&&hd[h][0].categoryName)==='Left'?1:0;// mirrored webcam: MediaPipe "Left" = your right hand
+  seen[side]=true;const P=i=>[l[i].x,l[i].y,l[i].z];gesture(CAM.st[side],{wrist:P(0),midBase:P(9),thumb:P(4),index:P(8),ring:P(16),pinky:P(20)});x.fillStyle='#ff8c1a';l.forEach(p=>{x.beginPath();x.arc(p.x*ov.width,p.y*ov.height,3,0,7);x.fill()})});
+ [0,1].forEach(i=>{if(!seen[i])gesture(CAM.st[i],null)})}
+// desktop tick: webcam gestures drive the same walk / turn as in VR (frame-rate independent)
+let camLast=performance.now(),fpsD=60;
+(function tick(now){requestAnimationFrame(tick);const dt=Math.min(.1,(now-camLast)/1000);camLast=now;fpsD=fpsD*.95+.05/Math.max(dt,1e-3);if(XR.on)return;camFrame();CAM.act=CAM.on?GRES(CAM.st):null;
+ if(CAM.act&&XP.mode==='fp'){const c=XP.cam;if(CAM.act.k==='walk'){c.x=clamp(c.x+Math.sin(c.yaw)*XR_WALK*dt,-40,40);c.z=clamp(c.z-Math.cos(c.yaw)*XR_WALK*dt,-40,40)}else c.yaw+=(CAM.act.k==='right'?1:-1)*XR_TURN*dt}
+ if(now-(tick.t||0)>250){tick.t=now;const K=XP.keys,kw=K.f||K.b,kt=K.l||K.r;$('#xDbgT').innerHTML=`XR: desktop · ${navigator.xr?'WebXR available':'no WebXR'}<br>hands: ${CAM.on?'MediaPipe · '+CAM.hands+' hand(s)':'camera off'}${CAM.err?'<br><span style="color:#ff8a8a">'+CAM.err+'</span>':''}<br>active: ${CAM.act?CAM.act.hand+' hand · '+CAM.act.k:kw||kt?'keys':'—'}<br>forward ${CAM.act&&CAM.act.k==='walk'||K.f?XR_WALK.toFixed(1):'0.0'} m/s · turn ${CAM.act&&CAM.act.k!=='walk'?40:0}°/s<br>scale: model 1:70 · root ×70 · eye ${XP.cam.y.toFixed(2)} m<br>gesture tests ${GTEST} · FPS ${Math.round(fpsD)}`}})(performance.now());
 
 </script>
 </body>
