@@ -6,6 +6,9 @@ A climate-responsive canopy whose strips snap straight and roll back by the mate
 
 **Live page:** https://karadagzehra2-jpg.github.io/material-fields/
 
+## Page navigation
+The page is a slide deck (16 slides): **← →** or the **‹ ›** buttons change slide, **Index** lists all slides, the bar at the bottom shows progress. Each slide has its own link (e.g. `#xp`, `#exp2`). On a phone the slides become one scrolling page. In slide 07 the arrow keys walk in the model, so use the buttons or PageUp / PageDown to change slide there.
+
 ## Navigation — section 07 *Stand under it*
 | | Quest 3 (hands) | Desktop webcam (Start Camera) | Keyboard / controllers |
 |---|---|---|---|
