@@ -249,6 +249,9 @@ td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
 #hudB input[type=range]{width:200px}
 #hudB button,#hudB select{background:rgba(11,11,12,.6)}
 #hudB button.on{background:var(--ink);color:var(--bg)}
+#tag3d{z-index:6}
+#xRainTag{position:absolute;left:50%;top:62px;transform:translateX(-50%);font:11px/1.5 var(--mono);color:var(--ink);background:rgba(11,11,12,.82);border:1px solid rgba(160,200,255,.6);padding:7px 12px;pointer-events:none;text-align:center;z-index:5}
+#xCloudTag{position:absolute;left:50%;top:14px;transform:translateX(-50%);font:11px/1.5 var(--mono);color:var(--ink);background:rgba(11,11,12,.82);border:1px solid rgba(160,190,220,.5);padding:7px 12px;pointer-events:none;text-align:center;z-index:5}
 #tag3d{position:absolute;font:10.5px var(--mono);color:var(--ink);background:rgba(11,11,12,.8);border-left:1px solid var(--ink);padding:5px 8px;pointer-events:none;white-space:nowrap;transform:translate(10px,-50%)}
 #pad{position:absolute;right:16px;bottom:116px;display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:4px;pointer-events:auto}
 #pad button{font-size:14px;padding:0;background:rgba(11,11,12,.7)}
@@ -334,6 +337,20 @@ footer{text-align:left;padding:26px 0 0;margin-top:20px;border-top:1px solid var
 @media (prefers-reduced-motion:reduce){.slide{transition:none!important}}
 
 </style>
+<style id="xp-full">
+#xpHead{display:none!important}
+#xp.more::after{display:none!important}#xp{overflow:hidden!important}
+#xp .in{height:calc(100vh - var(--top) - var(--bot,0px));display:flex;flex-direction:column;padding:0!important;max-width:none!important}
+#stage{flex:1 1 auto;min-height:0!important;height:auto}
+#hudTL{max-width:215px;font-size:10.5px}#hudTL .t{font-size:24px}#hudTL .row.x{display:none}#hudTL .box,#hudTR .box{padding:9px 11px;background:rgba(11,11,12,.5)}
+#hudTR{width:190px;font-size:10.5px}#spot{font-size:20px}#hOut{font-size:15px!important}
+#hudB .box{padding:5px 7px;background:rgba(11,11,12,.5)}#hudB .more{display:none!important}#hudB.open .more{display:inline-flex!important}#xMore{display:inline-block!important}
+#views button,#hudB button{font-size:10.5px;padding:5px 8px}
+#xDbg{display:none!important}#stage.dbg #xDbg{display:block!important}
+#pad{bottom:96px}
+#xHelpBox{position:absolute;left:16px;right:16px;top:70px;max-width:760px;margin:auto;z-index:8;background:rgba(11,11,12,.92);border:1px solid var(--line2);padding:16px 18px;font-size:13px;line-height:1.55;display:none}
+#xHelpBox.on{display:block}#xHelpBox h4{font:400 22px var(--serif);margin:0 0 8px}
+</style>
 </head>
 <body>
 <div id="heat"></div>
@@ -349,10 +366,10 @@ footer{text-align:left;padding:26px 0 0;margin-top:20px;border-top:1px solid var
  <div class="kick">Istanbul Bilgi University · ID 452 · Midterm · Parametric Proto-Twin</div>
  <h1>Material Fields</h1>
  <div class="rq"><span>RESEARCH QUESTION</span>Can the climate-driven <em>decay</em> of materials — softening with heat, swelling with moisture, warping — be used not as a flaw but as a <em>design tool</em>? And can <em>spatially varying material properties</em> control these changes to create mechanism-free, adaptive architectural components?</div>
- <p class="lede">Our test case: a pavilion canopy that <b>grows out of the heat</b>. Each strip is a rolled, curved tape with a heat-memory layer. When the roof gets hot the material itself changes shape and the strip snaps straight into a horizontal shade; when it cools, it rolls back. The decay becomes the machine.</p>
+ <p class="lede">Our test case: a pavilion canopy that <b>grows out of the heat</b> and <b>covers you in the rain</b>. Each strip is a rolled, curved tape with two decay layers: a heat-memory polymer that softens in the heat, and a thin wood veneer that swells when wet. Either one snaps the strip straight into a horizontal roof; when it is cool and dry, it rolls back. The decay becomes the machine.</p>
  <svg id="heroSvg" viewBox="0 0 1200 360" aria-label="Pavilion section; move the pointer to move the sun"></svg>
  <div class="nomech"><span>motor</span><span>sensor</span><span>wire</span><span>battery</span><span>hinge</span><span>piston</span><span>software</span></div>
- <div class="cta"><a href="#xp" class="p">Stand under it — 1:1 ▸</a><a href="#lab">Enter the lab</a><a href="#research">See the real research</a></div>
+ <div class="cta"><a href="#xp" class="p">Stand under it — 1:1 ▸</a><a href="#lab">Enter the lab</a><a href="#func">Beyond the canopy: a breathing skin · a shading seat</a><a href="#research">See the real research</a></div>
 </div></section>
 
 <!-- ============ 01 RESEARCH ============ -->
@@ -503,11 +520,11 @@ footer{text-align:left;padding:26px 0 0;margin-top:20px;border-top:1px solid var
  <h2>The material is <em>the whole loop.</em></h2>
  <p class="lede">A proto-twin normally needs sensors, a controller and motors. Here each step happens <b>inside the strip</b>. Values below are live from the 1:1 experience.</p>
  <div class="loop" id="loopEl">
-  <div class="node" data-n="0"><div class="st">01 SENSE</div><h3>Absorb</h3><p class="note">The dark top coat absorbs sun. Surface temperature T<sub>s</sub> ≈ T<sub>air</sub> + 0.6·I / 17.</p><div class="live" id="lv0"></div></div>
-  <div class="node" data-n="1"><div class="st">02 REMEMBER</div><h3>Lag + band</h3><p class="note">Thermal lag (τ ≈ 6 min) and a 3 °C hysteresis band: the strip remembers whether it is out.</p><div class="live" id="lv1"></div></div>
-  <div class="node" data-n="2"><div class="st">03 DECIDE</div><h3>Threshold</h3><p class="note">The polymer's transition temperature, graded 40 → 50 °C along the beam. Physics decides, not code.</p><div class="live" id="lv2"></div></div>
+  <div class="node" data-n="0"><div class="st">01 SENSE</div><h3>Absorb</h3><p class="note">The dark top coat absorbs sun: T<sub>s</sub> ≈ T<sub>air</sub> + 0.6·I / 17. The wood veneer underneath takes up moisture from the air (EMC).</p><div class="live" id="lv0"></div></div>
+  <div class="node" data-n="1"><div class="st">02 REMEMBER</div><h3>Lag + band</h3><p class="note">Thermal lag (τ ≈ 6 min) and a 3 °C band; wood lag ≈ 20 min and a 2 % band. The strip remembers whether it is out.</p><div class="live" id="lv1"></div></div>
+  <div class="node" data-n="2"><div class="st">03 DECIDE</div><h3>Threshold</h3><p class="note">SMP transition graded 40 → 50 °C along the beam (heat), wood 28 % MC (rain only). Either one is enough. Physics decides, not code.</p><div class="live" id="lv2"></div></div>
   <div class="node" data-n="3"><div class="st">04 RESPOND</div><h3>Snap</h3><p class="note">The active layer bends the tape past its snap point; it straightens and locks horizontal.</p><div class="live" id="lv3"></div></div>
-  <div class="node" data-n="4"><div class="st">05 EXPLAIN</div><h3>Shade</h3><p class="note">You read the state directly: length of canopy and the shadow on the floor.</p><div class="live" id="lv4"></div></div>
+  <div class="node" data-n="4"><div class="st">05 EXPLAIN</div><h3>Shade · cover</h3><p class="note">You read the state directly: the canopy is out as shade in the sun, as cover in the rain.</p><div class="live" id="lv4"></div></div>
  </div>
 </div></section>
 
@@ -528,18 +545,52 @@ footer{text-align:left;padding:26px 0 0;margin-top:20px;border-top:1px solid var
   <label>Threshold shift <input type="range" id="pThr" min="-10" max="10" step="0.5" value="0"><output id="pThro"></output></label>
   <label>Memory band <input type="range" id="pBand" min="0" max="8" step="0.25" value="3"><output id="pBando"></output></label>
   <label>Gradient <input type="range" id="pG" min="0" max="100" value="60"><output id="pGo"></output></label>
-  <label><input type="checkbox" id="pCl" checked> passing clouds</label></div>
+  <label><input type="checkbox" id="pCl" checked> passing clouds</label><label><input type="checkbox" id="pWet" checked> wood rain layer (v5)</label></div>
  <div class="legend" id="pLeg"></div>
  <div class="card" style="overflow-x:auto"><div class="pmap" id="pMap"></div></div>
  <p class="note" id="pCount"></p>
 </div></section>
 
+
+<!-- ============ 05.1 GRADIENT FAMILY ============ -->
+<section id="fam" class="slide" data-t="05.1 · Gradient family"><div class="in">
+ <div class="kick">05.1 · Possibility space · the gradient</div>
+ <h2>Same strips, same rule, <em>six ways to grow.</em></h2>
+ <p class="lede">Experiment 02 showed that one graded property shapes the movement. Here the same graded range (the same material, threshold and memory band) is laid out in six patterns over the 44 strips. Each card is computed live from the model: <b>drag or play the morning</b> and watch six different canopies grow from one system. Tap <b>Stand under it</b> to live through that pattern at 1:1.</p>
+ <div class="ctl"><span>City</span><span class="seg" id="fCity"></span>
+  <label>Time <input type="range" id="fT" min="6.5" max="11" step="0.05" value="8.6"><output id="fTo"></output></label>
+  <button id="fPlay">▶ play the morning</button>
+  <label>Gradient <input type="range" id="fG" min="0" max="100" value="60"><output id="fGo"></output></label></div>
+ <div class="grid g3" id="fCards"></div>
+ <p class="note" id="fNote"></p>
+</div></section>
+
 <!-- ============ 06 SCENARIOS ============ -->
 <section id="scen" class="slide" data-t="06 · Scenarios"><div class="in">
  <div class="kick">06 · Scenarios</div>
- <h2>Balanced · Extreme · <em>Failure</em></h2>
+ <h2>Balanced · Extreme · Rain · <em>Failure</em></h2>
  <p class="lede">Each scenario is a full day. Pick one and step under the canopy to live through it.</p>
- <div class="grid g3" id="scnCards"></div>
+ <div class="grid g2" id="scnCards"></div>
+</div></section>
+
+
+<!-- ============ 06.1 OTHER FUNCTIONS ============ -->
+<section id="func" class="slide" data-t="06.1 · Beyond the canopy · other functions"><div class="in">
+ <div class="kick">06.1 · Beyond the canopy</div>
+ <h2>Beyond the canopy: one material rule, <em>other functions.</em></h2>
+ <p class="lede">What stays the same: the rule (threshold → snap, memory band, graded property) and the climate model. What changes: the signal, the threshold, the element and the scale. Both functions below run live in the same twin, and both are built into the 1:1 experience (07): three seats beside the path and the skin wall east of the pavilion, with a ☔ Rain button. <b>Drag the hour or play the day.</b></p>
+ <div class="ctl"><label>Hour <input type="range" id="ofT" min="0" max="23.9" step="0.05" value="14"><output id="ofTo"></output></label><button id="ofPlay">▶ play the day</button></div>
+ <div class="grid g2">
+  <div class="card"><div class="tag">Interior + architecture · a breathing skin</div><h3 style="margin:4px 0 4px">The wood that failed becomes <em>the function</em></h3>
+   <p class="note">As a sunshade, wood veneer failed in Istanbul: humid air keeps it shut (06 · Failure). As a ventilation skin, that is exactly what you want. Wood bilayer flaps (the curling element of v1) open in dry air and seal themselves when humid air arrives. Wood moisture follows the air (Hailwood–Horrobin EMC). Threshold: 12 % MC, graded 11 → 13 % from top to bottom, band 1.5 %. Reference: HygroScope (Menges &amp; Reichert 2012).</p>
+   <div class="ctl" style="margin:8px 0 6px"><span>City</span><span class="seg" id="ofSC"></span><span>Month</span><span class="seg" id="ofSM"></span></div>
+   <div class="ctl" style="margin:0 0 6px"><button id="ofRain">☔ Rain at this hour (what-if)</button><span id="ofRainS" class="note"></span></div><canvas id="ofS" style="height:230px"></canvas><p class="note" id="ofSN" style="margin-top:6px"></p></div>
+  <div class="card"><div class="tag">Industrial design · a seat that grows its own shade</div><h3 style="margin:4px 0 4px">Seat, back and shade: <em>one strip</em></h3>
+   <p class="note">Five continuous tapes, 0.30 m wide, form the whole object. Each one starts as a seat slat, bends up into the backrest, rises into an arch and ends in a rolled tip. The seat, back and arch are passive GFRP tape bent into shape. Only the last 1.1 m carries the two-way SMP layer: rolled at the top of the arch when cool, it snaps straight forward over the sitter's head at the pavilion's thresholds (45 °C, 3 °C band, 60 % gradient). As the seat heats in the sun, the object grows its own shade. In the evening the tips roll back and it is only a seat again. Structure: 1.1 m of strip sags 0.1 % and wind uses 7 % of its stress limit (03 · same formulas).</p>
+   <div class="ctl" style="margin:8px 0 6px"><span>City</span><span class="seg" id="ofBC"></span></div>
+   <canvas id="ofB" style="height:230px"></canvas><p class="note" id="ofBN" style="margin-top:6px"></p></div>
+ </div>
+ <p class="note" style="margin-top:10px">Indicative, like the rest of the twin. The skin follows the humidity of the climate normals; rain is a what-if test (2 h of saturated air), not climate data. Bench shade is computed with the same sun model, on a seated person (seat 0.45 m, head 1.25 m).</p>
 </div></section>
 
 <!-- ============ 07 EXPERIENCE ============ -->
@@ -548,7 +599,7 @@ footer{text-align:left;padding:26px 0 0;margin-top:20px;border-top:1px solid var
  <p class="lede">You are 1.6 m tall, standing on the pavilion deck. Drag to look around, walk with <b>W A S D</b> or the arrows. Let the day run and watch the canopy grow over your head when the roof gets hot.</p></div>
  <div id="stage">
   <canvas id="gl"></canvas>
-  <div id="tag3d" style="display:none"></div>
+  <div id="xShade" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 55% 20%,rgba(30,40,55,.55),rgba(30,40,55,.2) 70%);opacity:0;z-index:2"></div><div id="tag3d" style="display:none"></div><div id="xCloudTag" style="display:none"></div><div id="xSkinTag" style="display:none;position:absolute;left:50%;transform:translateX(-50%);top:120px;max-width:620px;background:rgba(10,14,18,.86);border:1px solid #7fc8d6;color:#cfe7ec;font:12px/1.5 ui-monospace,monospace;padding:8px 12px;z-index:6;pointer-events:none"></div><div id="xRainTag" style="display:none"></div>
   <div class="hud" id="hudTL"><div class="box">
    <div class="t" id="hTime">14:00</div><div id="hPlace" style="opacity:.75;margin-bottom:6px"></div>
    <div class="row x"><span>Air</span><span id="hT"></span></div>
@@ -574,11 +625,11 @@ footer{text-align:left;padding:26px 0 0;margin-top:20px;border-top:1px solid var
     <label class="more">City <select id="xLoc"></select></label>
     <label class="more">Month <select id="xMon"></select></label>
     <label class="more">Material <select id="xMat"></select></label>
-    <label class="more"><input type="checkbox" id="xCl"> clouds</label>
+    <label class="more"><input type="checkbox" id="xCl"> clouds</label><label class="more"><input type="checkbox" id="xWet" checked> wood rain layer (v5)</label>
    </div>
-   <div class="box" id="views"><button data-v="stand" class="on">Stand under</button><button data-v="bench">Sit on bench</button><button data-v="up">Look up</button><button data-v="path">Approach</button><button data-v="out">Step back</button><button data-v="axo" class="axo">◇ Axo view</button><button id="xTh">Thermal</button></div>
+   <div class="box" id="views"><button data-v="stand" class="on">Stand under</button><button data-v="seats">Seats</button><button data-v="bench">Sit on the seat</button><button data-v="skin">Skin wall</button><button id="xRain">☔ Rain</button><button id="xHelp">? Help</button><button id="xDbgB">debug</button><button id="xFull">⛶ Full screen</button><button data-v="up">Look up</button><button data-v="path">Approach</button><button data-v="out">Step back</button><button data-v="axo" class="axo">◇ Axo view</button><button id="xTh">Thermal</button></div>
   </div>
-  <div id="hint">Drag to look · W A S D to walk</div>
+  <div id="hint">Drag to look · W A S D to walk · ? for help</div><div id="xHelpBox"><h4>Stand <em>under it</em> · 1:1</h4><div id="xHelpBody"></div></div>
   <div id="axoLeg" class="hud" style="display:none"></div>
  </div>
 </div></section>
@@ -595,13 +646,14 @@ footer{text-align:left;padding:26px 0 0;margin-top:20px;border-top:1px solid var
    <tr data-l="0"><td>Top coat</td><td>Dark, UV-stable coating (absorbs sun)</td><td>Sense</td><td><span class="ready r3"><i></i>off-the-shelf</span></td></tr>
    <tr data-l="1"><td>Active layer</td><td>Two-way SMP film, semicrystalline network, 1.4 mm</td><td>Remember · Decide</td><td><span class="ready r2"><i></i>lab-proven</span></td></tr>
    <tr data-l="2"><td>Passive tape</td><td>GFRP bistable tape, 0.6 mm, 300 mm wide, 60 mm curve</td><td>Respond · hold</td><td><span class="ready r3"><i></i>space-proven</span></td></tr>
+   <tr data-l="3"><td>Rain layer (v5)</td><td>Maple veneer 0.6 mm on the underside, open to the air, laid up so that swelling straightens the tape</td><td>Sense · Decide (wet)</td><td><span class="ready r2"><i></i>lab-proven bilayers · not yet in a tape</span></td></tr>
    <tr><td>Beam + roots</td><td>Aluminium box beam on 3 steel columns, 2.7 m</td><td>Structure</td><td><span class="ready r3"><i></i>standard</span></td></tr>
    <tr><td>Check kit</td><td>Thermocouples, RH logger, time-lapse camera</td><td>Validate the twin only</td><td><span class="ready r3"><i></i>off-the-shelf</span></td></tr>
   </table></div>
  </div>
  <h3 style="margin:26px 0 10px">Prototype path</h3>
  <div class="steps">
-  <div><b>STEP 1 · 30 cm</b>Coupon in a climate chamber. Cycle 30 ↔ 55 °C. Does it snap? How many cycles?</div>
+  <div><b>STEP 1 · 30 cm</b>Coupon in a climate chamber. Cycle 30 ↔ 55 °C and 40 ↔ 98 % RH. Does each layer snap it? How many cycles?</div>
   <div><b>STEP 2 · 1 m</b>One strip on a real roof for a full summer. UV ageing, creep, dust.</div>
   <div><b>STEP 3 · 2.5 m</b>Full-length pair. Wind test at 10 m/s. Sag measurement.</div>
   <div><b>STEP 4 · module</b>7 strips with graded thresholds. Does the wave appear?</div>
@@ -614,12 +666,21 @@ footer{text-align:left;padding:26px 0 0;margin-top:20px;border-top:1px solid var
  <div class="kick">09 · Playtest &amp; iteration</div>
  <h2>What changed, <em>and why.</em></h2>
  <p class="lede">Each version was tested — in the twin or by people reading it — and the failure drove the next one.</p>
+ <div class="card" id="ptCard" style="margin:6px 0 18px">
+  <div class="tag">Playtest revision · in the twin · memory band</div>
+  <h3 style="margin:4px 0 6px">Changed: memory band 1 °C → <em>3 °C</em></h3>
+  <p class="note" style="margin-bottom:8px">Test: Ankara, July, passing clouds. Each cloud cools the strips; a narrow band lets them roll up and snap out again with every cloud. The twin counts the switches per strip over one day for every band width, and the time the canopy rolls back in the evening.</p>
+  <div class="grid g2"><div><canvas id="ptA" style="height:170px"></canvas><p class="note" id="ptAN"></p></div><div><canvas id="ptB" style="height:170px"></canvas><p class="note">One day, canopy out (orange) with band 1 °C (top) and 3 °C (bottom). Sun with passing clouds in yellow.</p></div></div>
+  <p class="note" id="ptV" style="margin-top:8px;color:var(--ink)"></p>
+ </div>
+
  <div class="tl">
   <div class="v x"><b>v0 · mechanism</b><p>Scissor arms and wax pistons pushed the canopy out.</p><div class="why">✕ It is a machine, not a material. Off-topic.</div></div>
   <div class="v x"><b>v1 · curling façade</b><p>Wood bilayers curl open and closed in place.</p><div class="why">✕ Only curls. Cannot make a horizontal canopy.</div></div>
   <div class="v x"><b>v2 · wood tape, 10 % MC</b><p>Bistable tape + wood layer. Opens when wood moisture ≤ 10 %.</p><div class="why">✕ Reviewers: "we can't see it isn't mechanical." Added exploded layers + "not inside" list.</div></div>
   <div class="v x"><b>v3 · wood, 8.5 % MC</b><p>Threshold tuned so strips don't stay out all night in dry cities.</p><div class="why">✕ Atlas: works in Ankara and Madrid, fails in Istanbul and Singapore.</div></div>
-  <div class="v ok"><b>v4 · two-way SMP</b><p>Heat-memory polymer, graded 40–50 °C, 3 °C band. Covers ≈ 90 % of hot sunny hours in every city that has them.</p><div class="why">✓ Current. Readiness tagged honestly: lab-proven, not yet outdoors.</div></div>
+  <div class="v ok"><b>v4 · two-way SMP</b><p>Heat-memory polymer, graded 40–50 °C, 3 °C band. Covers ≈ 90 % of hot sunny hours in every city that has them.</p><div class="why">✕ Rain test in the twin: a shower cools the strips and the canopy rolls back exactly when cover is needed.</div></div>
+  <div class="v ok"><b>v5 · two decays</b><p>v4 plus a wood veneer that swells when wet (28 % MC, above the 27 % humid air alone reaches, so only rain opens it). Heat opens the strip for shade, rain opens it for cover; it rolls back only when cool and dry.</p><div class="why">✓ Current. Wood layer: snap index ×44, reacts in ≈ 20 min (Exp. 03 formulas). Not yet built.</div></div>
  </div>
 </div></section>
 
@@ -632,7 +693,8 @@ footer{text-align:left;padding:26px 0 0;margin-top:20px;border-top:1px solid var
   <div class="card"><div class="tag">SPATIAL VARIATION</div><h3>Grading one property 40 → 50 °C turns a switch into a growing canopy.</h3><p>Same material, same weather: the gradient alone shapes the movement (Exp. 02).</p></div>
   <div class="card"><div class="tag">WHERE IT WORKS</div><h3>Wood works only in dry air; SMP covers ≈ 90 % of hot hours in every city that has them.</h3><p>Climate decides the material, not the other way round (Exp. 04).</p></div>
  </div>
- <div class="card gap" style="margin-top:16px"><div class="tag hl">LIMIT — STATED HONESTLY</div><h3>Two-way SMP is lab-proven, not yet tested outdoors at building scale. The next step is exactly that test: one 1 m strip on a roof for a full summer.</h3></div>
+ <div class="card" style="margin-top:16px"><div class="tag" style="color:#7fc8d6">TWO DECAYS, ONE STRIP · v5</div><h3>Heat-softening opens it for shade; moisture-swelling opens it for cover.</h3><p>The wood that failed as a sunshade (Exp. 04) becomes the rain layer: the same flaw, used where it helps. One strip answers sun and rain with no mechanism (06 · Rain, 07 · ☔).</p></div>
+ <div class="card gap" style="margin-top:16px"><div class="tag hl">LIMIT — STATED HONESTLY</div><h3>Two-way SMP is lab-proven, not yet tested outdoors at building scale, and the two-layer tape (SMP + wood) is not yet built. The next step is exactly that: one 1 m two-layer strip on a roof for a full summer and an autumn.</h3></div>
 </div></section>
 
 <!-- ============ 10 REFERENCES ============ -->
@@ -705,13 +767,34 @@ const NS=22, PITCH=0.34, SPY=2.7, SW=0.30, ELS=[];
 for(const s of [1,-1]) for(let i=0;i<NS;i++){ const u=(i-(NS-1)/2)/((NS-1)/2); ELS.push({s,i,u,x:u*((NS-1)/2)*PITCH}); }
 const NE=ELS.length, XMAX=((NS-1)/2)*PITCH+0.35;
 const stim=(e,m)=>m.sig==='hum'?e.mc:e.Ts;
+/* v5 · two decays in one strip: a thin wood veneer under the GFRP tape, laid up so that swelling STRAIGHTENS the tape.
+   heat softening (SMP) opens it for shade, moisture swelling (wood) opens it for cover; it rolls back only when cool AND dry.
+   wood layer: opens at 28 % MC, closes at 26 % (2 % band), lag 20 min (Exp. 03 formulas: snap index x44, 20 min).
+   28 % is set above the highest moisture that humid AIR alone gives in the 8 cities (EMC <= 27.0 %, London, December):
+   only liquid water (rain, fibre saturation about 30 % MC) opens it, humid nights do not. */
+const WET={thr:28,band:2,tau:0.33,col:'#7fc8d6'};
+const wetOn=(m,p)=>m.sig==='heat'&&!!p&&p.wet===true;
+/* rain (what-if): air saturated (98 % RH), 3 C cooler, direct sun almost gone */
+function rainOf(e){ const T=e.T-3, dni=e.dni*0.1, dif=e.dif*0.6, ghi=dni*Math.max(0,Math.sin(e.alt))+dif; return {...e,T,rh:98,mc:30,dni,dif,ghi,Ts:T+0.6*ghi/17,rain:true}; }   // rain wets the veneer to fibre saturation (about 30 % MC, USDA Wood Handbook)
 /* spatial property variation: centre strips switch first, edges later */
-function thrOf(el,m,p){ const g=(p.grad/100)*m.fld*(2*Math.abs(el.u)-1); return m.open+(p.thrShift||0)*(m.sig==='hum'?0.2:1)+(m.sig==='hum'?-g:g); }
-function initState(e,m){ return ELS.map(()=>({d:stim(e,m),open:0,ex:0,tog:0})); }
+/* where the graded property runs: the same graded range, laid out in different patterns over the 44 strips */
+const GPAT={
+ uni:{n:'Uniform',d:'no gradient · every strip the same',c:el=>0},
+ centre:{n:'Centre → edges',d:'the research layout',c:el=>2*Math.abs(el.u)-1},
+ edge:{n:'Edges → centre',d:'the gradient reversed',c:el=>1-2*Math.abs(el.u)},
+ west:{n:'West → east',d:'graded along the beam',c:el=>el.u},
+ south:{n:'South → north',d:'one side first',c:el=>-el.s},
+ alt:{n:'Alternating',d:'every other strip low',c:el=>el.i%2?1:-1},
+};
+const GPAT_IDS=Object.keys(GPAT);
+function thrOf(el,m,p){ const g=(p.grad/100)*m.fld*(GPAT[p.pat]||GPAT.centre).c(el); return m.open+(p.thrShift||0)*(m.sig==='hum'?0.2:1)+(m.sig==='hum'?-g:g); }
+function initState(e,m){ return ELS.map(()=>({d:stim(e,m),open:0,ex:0,tog:0,oh:0,w:e.mc,ow:0})); }
 function stepState(S,e,dt,m,p){ const k=1-Math.exp(-dt/m.tau), kr=1-Math.exp(-dt/0.05), band=bandOf(m,p);
   for(let i=0;i<NE;i++){ const s=S[i], el=ELS[i]; s.d+=(stim(e,m)-s.d)*k; const th=thrOf(el,m,p), o0=s.open;
     if(m.sig==='hum'){ if(s.d<=th) s.open=1; else if(s.d>=th+band) s.open=0; }
-    else { if(s.d>=th) s.open=1; else if(s.d<=th-band) s.open=0; }
+    else { if(s.oh===undefined) s.oh=s.open; if(s.d>=th) s.oh=1; else if(s.d<=th-band) s.oh=0;
+      if(wetOn(m,p)){ if(s.w===undefined) s.w=e.mc; s.w+=(e.mc-s.w)*(1-Math.exp(-dt/WET.tau)); if(s.w>=WET.thr) s.ow=1; else if(s.w<=WET.thr-WET.band) s.ow=0; } else s.ow=0;
+      s.open=(s.oh||s.ow)?1:0; }
     if(s.open!==o0) s.tog++;
     s.ex+=(s.open-s.ex)*kr; } }
 function sunDir(e){ return [-Math.sin(e.az)*Math.cos(e.alt), Math.sin(e.alt), Math.cos(e.az)*Math.cos(e.alt)]; }
@@ -720,8 +803,8 @@ function shadedAt(x,z,S,e,L,h){ if(e.alt<=0.02) return true; const d=sunDir(e), 
 function shadeArea(S,e,L){ if(e.alt<=0.02) return 0; let c=0; const nx=30,nz=24; for(let a=0;a<nx;a++) for(let b=0;b<nz;b++){ const x=-5+(a+.5)/nx*10, z=-4+(b+.5)/nz*8; if(shadedAt(x,z,S,e,L,0)) c++; } return c/(nx*nz)*80; }
 /* one simulated day (after 2-day spin-up) */
 function dayRun(loc,month,mat,p,step){ step=step||0.05; const m=MATS[mat]; let S=initState(env(0,month,loc,p.cloud),m); const out=[];
-  for(let t=0;t<=72+1e-9;t+=step){ const e=env(t,month,loc,p.cloud); if(t>=48&&Math.abs(t-48)<1e-9) S.forEach(s=>s.tog=0); stepState(S,e,step,m,p);
-    if(t>=48) out.push({t:t-48,e,ex:S.map(q=>q.ex),open:S.map(q=>q.open),d:S.map(q=>q.d),out:S.reduce((a,q)=>a+q.ex,0)/NE}); }
+  for(let t=0;t<=72+1e-9;t+=step){ let e=env(t,month,loc,p.cloud); if(p.rainAt!=null){ const td=t-48; if(td>=p.rainAt&&td<=p.rainAt+2) e=rainOf(e); } if(t>=48&&Math.abs(t-48)<1e-9) S.forEach(s=>s.tog=0); stepState(S,e,step,m,p);
+    if(t>=48) out.push({t:t-48,e,ex:S.map(q=>q.ex),open:S.map(q=>q.open),ow:S.map(q=>q.ow&&!q.oh?1:0),d:S.map(q=>q.d),out:S.reduce((a,q)=>a+q.ex,0)/NE}); }
   return {out,S}; }
 /* coverage: share of hot sunny hours when the canopy is out */
 function coverage(loc,mat,p){ const m=MATS[mat]; let need=0,cov=0; const mh=[];
@@ -953,13 +1036,17 @@ function drawParams(){ const rows=[
   ['PARAMETER','Material','two-way SMP · wood veneer · SMA','design choice'],
   ['PARAMETER','Threshold','SMP 45 °C · wood 8.5 % MC · SMA 65 °C','design choice'],
   ['PARAMETER','Property gradient','0–100 % → SMP 40…50 °C from centre to edge','<b>research question</b>'],
-  ['PARAMETER','Memory band','SMP 3 °C · wood 1.5 % · SMA 5 °C','design choice'],
+  ['PARAMETER','Gradient pattern','centre → edges · edges → centre · west → east · south → north · alternating · uniform (05.1)','design choice'],
+  ['PARAMETER','Memory band','SMP 3 °C (set by the playtest, 09) · wood 1.5 % · SMA 5 °C','design choice'],
+  ['PARAMETER','Rain layer (v5)','wood veneer 0.6 mm under the tape · opens at 28 % MC (above the 27 % that humid air alone reaches: only rain opens it) · band 2 % · lag 20 min','design choice'],
+  ['PARAMETER','Function','canopy (SMP, 2.5 m) · breathing skin (wood, 12 % MC) · shade-growing seat (GFRP tape + SMP tip, 1.1 m) · 06.1','design choice'],
+  ['VARIABLE','Visitor','a raised hand = a passing cloud · pointing = asks a strip why','body · 1:1'],
   ['PARAMETER','Strip geometry','L 2.5 m · b 300 mm · curve f 60 mm · 0.6 + 1.4 mm','design choice'],
   ['CONSTRAINT','Self-weight','tip sag ≤ 5 % of length','structure'],
   ['CONSTRAINT','Wind','10 m/s → stress ≤ 0.5 % strain limit','structure'],
   ['CONSTRAINT','Stowage','coil Ø ≤ 40 cm on the beam','architecture'],
   ['CONSTRAINT','Response','heat ≤ 15 min · moisture ≤ 2 h','comfort'],
-  ['THRESHOLD','Open / close','opens at threshold, closes at threshold − band','behaviour'],
+  ['THRESHOLD','Open / close','opens at threshold (heat) OR at 28 % MC (rain) · rolls back only when cool AND dry','behaviour'],
  ];
  const cl={CONSTANT:'var(--dim2)',VARIABLE:'var(--cy)',PARAMETER:'var(--or)',CONSTRAINT:'var(--bad)',THRESHOLD:'var(--ye)'};
  $('#pTab').innerHTML='<tr><th>Type</th><th>Name</th><th>Value / range</th><th>Set by</th></tr>'+rows.map(r=>`<tr><td class="mono" style="color:${cl[r[0]]};font-size:11px">${r[0]}</td><td><b>${r[1]}</b></td><td style="color:var(--dim)">${r[2]}</td><td style="color:var(--dim)">${r[3]}</td></tr>`).join(''); }
@@ -979,38 +1066,178 @@ function depInit(){ const cv=$('#cvDep'); const hit=e=>{ const r=cv.getBoundingC
   cv.addEventListener('click',e=>{ const i=hit(e); DEP.sel=i>=0&&DEP.sel!==i?i:null; drawDep(); });
   cv.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return; const i=hit(e); if(i>=0&&DEP.sel!==i){ DEP.sel=i; drawDep(); } }); }
 /* ================= POSSIBILITY ================= */
-const PS={mat:'smp',thrShift:0,band:3,grad:60,cloud:true};
-function drawPoss(){ const m=MATS[PS.mat], p={grad:PS.grad,thrShift:PS.thrShift,band:PS.band,cloud:PS.cloud}; let o='<div></div>'+MONTHS.map(x=>`<div style="color:var(--dim2)">${x}</div>`).join(''); const cnt=[0,0,0,0,0];
+const PS={mat:'smp',thrShift:0,band:3,grad:60,cloud:true,wet:true};
+function drawPoss(){ const m=MATS[PS.mat], p={grad:PS.grad,thrShift:PS.thrShift,band:PS.band,cloud:PS.cloud,wet:PS.wet}; let o='<div></div>'+MONTHS.map(x=>`<div style="color:var(--dim2)">${x}</div>`).join(''); const cnt=[0,0,0,0,0];
   for(const id of CITY_IDS){ o+=`<div style="text-align:left;color:var(--dim)">${LOCS[id].name}</div>`; for(let mo=1;mo<=12;mo++){ const k=classify(id,mo,PS.mat,p); cnt[k]++; o+=`<div class="c" data-l="${id}" data-m="${mo}" title="${LOCS[id].name} ${MONTHS[mo-1]} · ${CLS[k].n}" style="background:${CLS[k].c};opacity:${k===0?0.55:0.9}"></div>`; } }
   $('#pMap').innerHTML=o; $('#pCount').textContent=CLS.map((c_,i)=>`${c_.n}: ${cnt[i]}`).join(' · ')+'  (of 96 city-months)'; }
 function initPoss(){ $('#pLeg').innerHTML=CLS.map(c_=>`<span><i style="background:${c_.c}"></i><b style="color:var(--ink)">${c_.n}</b> — ${c_.d}</span>`).join('');
   seg($('#pMat'),MAT_IDS,MAT_IDS.map(k=>MATS[k].name),PS.mat,v=>{ PS.mat=v; const m=MATS[v]; PS.band=m.band; $('#pBand').max=m.sig==='hum'?4:8; $('#pBand').step=m.sig==='hum'?0.1:0.25; $('#pBand').value=m.band; upd(); });
   const upd=()=>{ $('#pThro').textContent=(PS.thrShift>0?'+':'')+(MATS[PS.mat].sig==='hum'?(PS.thrShift*0.2).toFixed(1)+' %':PS.thrShift+' °C'); $('#pBando').textContent=PS.band+' '+MATS[PS.mat].unit; $('#pGo').textContent=PS.grad+' %'; drawPoss(); };
   let tm=null; const deb=()=>{ clearTimeout(tm); tm=setTimeout(upd,60); };
-  $('#pThr').oninput=e=>{ PS.thrShift=+e.target.value; deb(); }; $('#pBand').oninput=e=>{ PS.band=+e.target.value; deb(); }; $('#pG').oninput=e=>{ PS.grad=+e.target.value; deb(); }; $('#pCl').onchange=e=>{ PS.cloud=e.target.checked; upd(); };
-  $('#pMap').onclick=e=>{ const d=e.target.closest('.c'); if(!d) return; XP.loadDay({loc:d.dataset.l,month:+d.dataset.m,mat:PS.mat,cloud:PS.cloud,band:PS.band,thrShift:PS.thrShift,grad:PS.grad,hour:9}); };
+  $('#pThr').oninput=e=>{ PS.thrShift=+e.target.value; deb(); }; $('#pBand').oninput=e=>{ PS.band=+e.target.value; deb(); }; $('#pG').oninput=e=>{ PS.grad=+e.target.value; deb(); }; $('#pCl').onchange=e=>{ PS.cloud=e.target.checked; upd(); }; $('#pWet').onchange=e=>{ PS.wet=e.target.checked; upd(); };
+  $('#pMap').onclick=e=>{ const d=e.target.closest('.c'); if(!d) return; XP.loadDay({loc:d.dataset.l,month:+d.dataset.m,mat:PS.mat,cloud:PS.cloud,band:PS.band,thrShift:PS.thrShift,grad:PS.grad,wet:PS.wet,hour:9}); };
   upd(); }
+
+
+/* ================= GRADIENT FAMILY ================= */
+const FAM={loc:'ank',t:8.6,grad:60,play:false,runs:{}};
+function famRuns(){ const k=FAM.loc+'|'+FAM.grad; if(FAM.runs[k]) return FAM.runs[k]; const R={};
+  GPAT_IDS.forEach(id=>{ const p={grad:FAM.grad,thrShift:0,band:null,cloud:false,pat:id}, out=dayRun(FAM.loc,7,'smp',p,0.05).out;
+    let first=null,all=null; out.forEach(o=>{ const n=o.open.reduce((a,v)=>a+v,0); if(n>0&&first===null) first=o.t; if(n===NE&&all===null) all=o.t; });
+    const tOpen=ELS.map((el,i)=>{ const o=out.find(q=>q.open[i]); return o?o.t:null; });
+    R[id]={out,first,all,tOpen,cls:classify(FAM.loc,7,'smp',p),thr:ELS.map(el=>thrOf(el,MATS.smp,p))}; });
+  return FAM.runs[k]=R; }
+function drawFam(){ const FR=famRuns(), m=MATS.smp; $('#fTo').textContent=fmtH(FAM.t); $('#fGo').textContent=FAM.grad+' %';
+  GPAT_IDS.forEach(id=>{ const r=FR[id], o=r.out.reduce((a,q)=>Math.abs(q.t-FAM.t)<Math.abs(a.t-FAM.t)?q:a,r.out[0]);
+    const P_=prep($('#fc_'+id)); if(!P_) return; const {c,w,h}=P_;
+    const cx=w/2, cy=h*0.5, sc=Math.min((w-24)/(2*XMAX),(h-26)/(2*(P.L+0.3)));
+    R(c,cx-XMAX*sc,cy-0.2*sc,2*XMAX*sc,0.4*sc,'#2a2a2d');
+    const tmin=Math.min(...r.thr), tmax=Math.max(...r.thr);
+    ELS.forEach((el,i)=>{ const x=cx+el.x*sc, sw=Math.max(2,SW*sc*0.9), ex=o.ex[i], l=ex*P.L*sc, y0=cy+el.s*0.2*sc;
+      const f=tmax>tmin?(r.thr[i]-tmin)/(tmax-tmin):0.5;
+      if(l>1){ c.fillStyle=ironbow(0.62+0.3*ex); c.fillRect(x-sw/2,el.s>0?y0:y0-l,sw,l); }
+      c.fillStyle=ironbow(0.18+0.55*(1-f)); c.beginPath(); c.arc(x,y0+el.s*(l+3),Math.max(1.6,sw*0.45),0,7); c.fill(); });
+    T(c,'N',6,10,WH3,'left','middle',9); T(c,'S',6,h-10,WH3,'left','middle',9);
+    const n=o.open.reduce((a,v)=>a+v,0); T(c,`${n} / ${NE} out`,w-6,10,n?'#ff8c3a':WH2,'right','middle',10,true);
+    const P2=prep($('#fs_'+id)); if(P2){ const {c:c2,w:w2,h:h2}=P2, X=t=>(t-6)/7*w2;
+      c2.save(); c2.beginPath(); c2.moveTo(X(6),h2); r.out.forEach(q=>{ if(q.t>=6&&q.t<=13) c2.lineTo(X(q.t),h2-q.out*(h2-6)); }); c2.lineTo(X(13),h2); c2.fillStyle='rgba(255,106,43,.45)'; c2.fill(); c2.restore();
+      L(c2,[[X(FAM.t),0],[X(FAM.t),h2]],'#fff',1); [7,9,11,13].forEach(t=>T(c2,fmtH(t),X(t)-2,h2-6,WH3,'right','middle',8)); }
+    const spread=r.first!=null&&r.all!=null?Math.round((r.all-r.first)*60):null;
+    $('#fm_'+id).innerHTML=`first out ${r.first!=null?fmtH(r.first):'—'} · all out ${r.all!=null?fmtH(r.all):'—'} · grows over <b>${spread!=null?spread+' min':'—'}</b><br><span style="color:${CLS[r.cls].c}">● ${CLS[r.cls].n}</span>`; });
+  const k=Object.values(FR).map(r=>r.all!=null&&r.first!=null?Math.round((r.all-r.first)*60):0);
+  $('#fNote').innerHTML=`${LOCS[FAM.loc].name} · July · two-way SMP · clear day · graded ${FAM.grad} % (threshold ${(MATS.smp.open-MATS.smp.fld*FAM.grad/100).toFixed(1)}–${(MATS.smp.open+MATS.smp.fld*FAM.grad/100).toFixed(1)} °C) · 3 °C memory band. Dots = each strip's threshold (bright = switches first). Strip and beam dimensions are the pavilion's, unchanged. The growth time ranges from ${Math.min(...k)} to ${Math.max(...k)} min: the gradient pattern does not change <i>whether</i> the canopy opens, it changes <i>how</i> it grows and where the first shade falls.`; }
+function initFam(){ $('#fCards').innerHTML=GPAT_IDS.map(id=>`<div class="card"><div class="tag">${GPAT[id].n}${id==='centre'?' · current':''}</div><p class="note" style="margin:2px 0 6px">${GPAT[id].d}</p><canvas id="fc_${id}" style="height:170px"></canvas><canvas id="fs_${id}" style="height:44px;margin-top:6px"></canvas><p class="note" id="fm_${id}" style="margin-top:6px"></p><button data-go="${id}" style="margin-top:8px">Stand under it ▸</button></div>`).join('');
+  seg($('#fCity'),['ank','mad','phx','dxb'],['Ankara','Madrid','Phoenix','Dubai'],FAM.loc,v=>{ FAM.loc=v; drawFam(); });
+  $('#fT').oninput=e=>{ FAM.t=+e.target.value; drawFam(); };
+  let tm=null; $('#fG').oninput=e=>{ FAM.grad=+e.target.value; clearTimeout(tm); tm=setTimeout(drawFam,80); };
+  $('#fPlay').onclick=()=>{ FAM.play=!FAM.play; $('#fPlay').textContent=FAM.play?'❚❚ pause':'▶ play the morning'; };
+  $('#fCards').onclick=e=>{ const b=e.target.closest('[data-go]'); if(!b) return; XP.loadDay({loc:FAM.loc,month:7,mat:'smp',cloud:false,grad:FAM.grad,thrShift:0,band:null,pat:b.dataset.go,hour:8.2}); };
+  let last=performance.now(); (function loop(now){ requestAnimationFrame(loop); const dt=Math.min(0.1,(now-last)/1000); last=now; if(!FAM.play||!inView($('#fam'))) return; FAM.t+=dt*0.35; if(FAM.t>10.2) FAM.t=7.6; $('#fT').value=FAM.t; drawFam(); })(last);
+  drawFam(); }
+
+
+/* ================= PLAYTEST REVISION · memory band ================= */
+const PT={loc:'ank',month:7,bands:[0,0.5,1,1.5,2,2.5,3,4,5,6,8],res:null,days:{}};
+function ptRun(band){ const r=dayRun(PT.loc,PT.month,'smp',{grad:60,thrShift:0,cloud:true,band},0.05); const ev=r.S.filter(q=>q.tog>0);
+  const flips=r.S.reduce((a,q)=>a+q.tog,0)/Math.max(1,ev.length); let last=null; r.out.forEach(o=>{ if(o.out>0.5) last=o.t; }); return {flips,last,out:r.out}; }
+function drawPT(){ if(!PT.res) PT.res=PT.bands.map(b=>({b,...ptRun(b)}));
+  const A=prep($('#ptA')); if(A){ const {c,w,h}=A, x0=34,x1=w-36,y0=12,y1=h-22, X=b=>x0+(b/8)*(x1-x0), fl=PT.res.map(r=>r.flips), Y=f=>y1-(f-4)/(Math.max(...fl)-4)*(y1-y0), lt=PT.res.map(r=>r.last), Y2=t=>y1-(t-Math.min(...lt))/(Math.max(...lt)-Math.min(...lt)+1e-6)*(y1-y0);
+    L(c,[[x0,y1],[x1,y1]],WH3,1); [0,1,2,3,4,6,8].forEach(b=>T(c,b+' °C',X(b),h-8,WH2,'center','middle',9));
+    L(c,PT.res.map(r=>[X(r.b),Y(r.flips)]),'#ff8c3a',2); PT.res.forEach(r=>{ c.fillStyle='#ff8c3a'; c.beginPath(); c.arc(X(r.b),Y(r.flips),2.5,0,7); c.fill(); });
+    L(c,PT.res.map(r=>[X(r.b),Y2(r.last)]),'#9fb6d0',1.5,[4,3]);
+    [[1,'before'],[3,'after']].forEach(([b,t])=>{ const r=PT.res.find(q=>q.b===b); L(c,[[X(b),y0],[X(b),y1]],b===3?'#fff':WH3,1,b===3?null:[2,3]); T(c,`${t} · ${r.flips.toFixed(1)}`,X(b)+4,Y(r.flips)-10,b===3?'#fff':WH2,'left','middle',10,b===3); });
+    T(c,'switches per strip per day',x0,y0,'#ff8c3a','left','middle',9); T(c,'evening roll-back →',x1,y0,'#9fb6d0','right','middle',9); }
+  const r1=PT.res.find(q=>q.b===1), r3=PT.res.find(q=>q.b===3), r8=PT.res.find(q=>q.b===8), r4=PT.res.find(q=>q.b===4);
+  $('#ptAN').innerHTML=`Band sweep 0–8 °C. Orange: switches per strip per day (a calm day is 2: out in the morning, back in the evening). Dashed: the time the canopy rolls back (${fmtH(Math.min(...PT.res.map(r=>r.last)))} → ${fmtH(Math.max(...PT.res.map(r=>r.last)))}).`;
+  const B=prep($('#ptB')); if(B){ const {c,w,h}=B, X=t=>t/24*w, hh=(h-14)/2;
+    [[1,0],[3,1]].forEach(([b,k])=>{ const run=(b===1?r1:r3).out, oy=k*(hh+10);
+      c.save(); c.beginPath(); c.moveTo(0,oy+hh); run.forEach(o=>c.lineTo(X(o.t),oy+hh-o.e.ghi/1000*hh*0.9)); c.lineTo(w,oy+hh); c.fillStyle='rgba(255,210,63,.14)'; c.fill(); c.restore();
+      c.save(); c.beginPath(); c.moveTo(0,oy+hh); run.forEach(o=>c.lineTo(X(o.t),oy+hh-o.out*hh*0.9)); c.lineTo(w,oy+hh); c.fillStyle='rgba(255,106,43,.6)'; c.fill(); c.restore();
+      T(c,`band ${b} °C`,4,oy+8,b===3?'#fff':WH2,'left','middle',10,b===3); });
+    [6,12,18].forEach(t=>T(c,fmtH(t),X(t),h-4,WH3,'center','middle',8)); }
+  $('#ptV').innerHTML=`<b>Result.</b> With a 1 °C band each strip switches ${r1.flips.toFixed(1)} times a day; with 3 °C, ${r3.flips.toFixed(1)}. That is ${Math.round((1-(r3.flips-2)/(r1.flips-2))*100)} % fewer switches caused by clouds. Above 4 °C the switches stop falling (${r4.flips.toFixed(1)} at 4 °C, ${r8.flips.toFixed(1)} at 8 °C) but the canopy stays out later every evening (${fmtH(r3.last)} at 3 °C, ${fmtH(r8.last)} at 8 °C). Deeper clouds still close it: the band calms the canopy, it does not freeze it. <b>Decision: 3 °C</b>, the smallest band past which a wider one stops helping. Two-way SMP is designed to this band.`; }
+
+
+/* ================= OTHER FUNCTIONS · same rule, other signal / element / scale ================= */
+const OF={t:14,play:false,sloc:'ist',smo:7,bloc:'ank',sk:{},bn:{},rain:null};
+/* the twin's switching rule (as in stepState) for any set of thresholds: lag tau, threshold, memory band; hum = opens when the signal is LOW */
+function ruleRun(loc,month,thr,band,tau,sig,hum,step,mod){ step=step||0.05; const N=thr.length, sv=e=>sig==='mc'?e.mc:e.Ts; let e0=env(0,month,loc,false); const S=thr.map(()=>({d:sv(e0),open:0,ex:0})), out=[];
+  for(let t=0;t<=72+1e-9;t+=step){ let e=env(t,month,loc,false); if(mod) e=mod(e,t); const k=1-Math.exp(-step/tau), kr=1-Math.exp(-step/0.05);
+    S.forEach((s,i)=>{ s.d+=(sv(e)-s.d)*k; const th=thr[i]; if(hum){ if(s.d<=th) s.open=1; else if(s.d>=th+band) s.open=0; } else { if(s.d>=th) s.open=1; else if(s.d<=th-band) s.open=0; } s.ex+=(s.open-s.ex)*kr; });
+    if(t>=48) out.push({t:t-48,e,d:S.map(s=>s.d),ex:S.map(s=>s.ex),open:S.map(s=>s.open)}); }
+  return out; }
+const SKR=8, SKC=6, SKTHR=[...Array(SKR)].map((_,r)=>11+2*r/(SKR-1));      // 11 -> 13 % MC, top to bottom
+/* rain what-if: the air is saturated (98 % RH) and 3 °C cooler for 2 h from the chosen hour; the wood takes up moisture from the air (same EMC model) */
+const rainMod=r0=>(e,t)=>{ const td=t-48; if(r0==null||td<r0||td>r0+2) return e; const T=e.T-3; return {...e,T,rh:98,mc:emc(98,T),ghi:e.ghi*0.2,rain:true}; };
+function skinRun(){ const k=OF.sloc+OF.smo+'|'+OF.rain; if(!OF.sk[k]) OF.sk[k]=ruleRun(OF.sloc,OF.smo,SKTHR,1.5,MATS.wood.tau,'mc',true,0.05,rainMod(OF.rain)); return OF.sk[k]; }
+const BN={n:5,L:1.1,root:[0.166,1.95],pitch:0.34};   // root of the active tip = top of the arch: 0.17 m in front of the backrest line, 1.95 m high
+const BNTHR=[...Array(BN.n)].map((_,i)=>MATS.smp.open+MATS.smp.fld*0.6*(2*Math.abs((i-(BN.n-1)/2)/((BN.n-1)/2))-1));
+function benchShade(ex,e){ if(e.alt<=0.02) return null; const d=sunDir(e); let c=0,n=0;
+  for(let xi=0;xi<6;xi++) for(let hi=0;hi<4;hi++){ const x=-0.6+xi*0.24, z=0.05, h=0.55+hi*0.23, H=BN.root[1]-h, px=x+d[0]/d[1]*H, pz=z+d[2]/d[1]*H; n++;
+    for(let i=0;i<BN.n;i++){ const sx=(i-(BN.n-1)/2)*BN.pitch, l=ex[i]*BN.L; if(Math.abs(px-sx)<=SW/2&&pz>=BN.root[0]-0.15&&pz<=BN.root[0]+l){ c++; break; } } }
+  return c/n; }
+function benchRun(){ const k=OF.bloc; if(!OF.bn[k]){ const r=ruleRun(OF.bloc,7,BNTHR,MATS.smp.band,MATS.smp.tau,'Ts',false,0.05); r.forEach(o=>o.sh=benchShade(o.ex,o.e)); OF.bn[k]=r; } return OF.bn[k]; }
+const at=(run,t)=>run.reduce((a,q)=>Math.abs(q.t-t)<Math.abs(a.t-t)?q:a,run[0]);
+function dayChart(c,x0,y0,w,h,run,valf,band,lo,hi,col,openf,unit){ const X=t=>x0+t/24*w, Y=v=>y0+h-(clamp(v,lo,hi)-lo)/(hi-lo)*h;
+  R(c,x0,Y(band[1]),w,Y(band[0])-Y(band[1]),'rgba(255,255,255,.06)');
+  c.save(); c.beginPath(); c.moveTo(X(0),y0+h); run.forEach(o=>c.lineTo(X(o.t),y0+h-openf(o)*h*0.95)); c.lineTo(X(24),y0+h); c.fillStyle=col; c.fill(); c.restore();
+  L(c,run.map(o=>[X(o.t),Y(valf(o))]),'#fff',1.4);
+  L(c,[[X(OF.t),y0],[X(OF.t),y0+h]],'#ff8c3a',1);
+  [0,6,12,18].forEach(t=>T(c,fmtH(t),X(t)+2,y0+h+9,WH3,'left','middle',8));
+  T(c,band[0].toFixed(0)+'–'+band[1].toFixed(0)+' '+unit,x0+w,Y(band[1])-6,WH2,'right','middle',8); }
+function drawSkin(){ const P_=prep($('#ofS')); if(!P_) return; const {c,w,h}=P_, run=skinRun(), o=at(run,OF.t);
+  const ew=Math.min(w*0.38,170), eh=h-26, gx=10, gy=8, cw=ew/SKC, ch=eh/SKR, col=MATS.wood.col;
+  R(c,gx-4,gy-4,ew+8,eh+8,null,WH3,1);
+  for(let r=0;r<SKR;r++) for(let q=0;q<SKC;q++){ const ex=o.ex[r], x=gx+q*cw, y=gy+r*ch;
+    if(ex<0.5){ c.fillStyle='rgba(127,200,214,.55)'; c.fillRect(x+cw*0.08,y+ch*0.1,cw*0.84,ch*0.8); }   // closed: a flat, sealed flap
+    else { c.save(); c.strokeStyle=col; c.lineWidth=2; c.beginPath(); c.moveTo(x+cw*0.08,y+ch*0.1); c.lineTo(x+cw*0.92,y+ch*0.1);   // open: hinged at the top, curled up, air passes
+      c.moveTo(x+cw*0.5,y+ch*0.1); c.arc(x+cw*0.5,y+ch*0.1+ch*0.22*ex,ch*0.22*ex,-Math.PI/2,Math.PI*1.2*ex); c.stroke(); c.restore(); }
+  }
+  T(c,'façade · 8 × 6 flaps · solid = sealed · curled = open',gx,h-6,WH3,'left','middle',8);
+  const cx0=gx+ew+22, cwid=w-cx0-8;
+  dayChart(c,cx0,10,cwid,h-36,run,q=>q.d[3],[11,14.5],4,24,'rgba(127,200,214,.28)',q=>q.ex.reduce((a,v)=>a+v,0)/SKR,'% MC');
+  T(c,'wood moisture (white) · skin open (blue)',cx0,4,WH2,'left','middle',8);
+  if(OF.rain!=null){ const X=t=>cx0+t/24*cwid; c.save(); c.strokeStyle='rgba(160,200,255,.7)'; c.lineWidth=1; for(let t=OF.rain;t<Math.min(24,OF.rain+2);t+=0.12){ for(let y=14;y<h-30;y+=16){ c.beginPath(); c.moveTo(X(t),y+(t*37%9)); c.lineTo(X(t)-3,y+8+(t*37%9)); c.stroke(); } } c.restore(); T(c,'☔ rain (what-if)',X(OF.rain)+3,18,'#a0c8ff','left','middle',9); }
+  const opn=run.filter(q=>q.ex.reduce((a,v)=>a+v,0)/SKR>0.5).length*0.05, nO=o.open.reduce((a,v)=>a+v,0);
+  let rs=''; if(OF.rain!=null){ const r0=OF.rain, seal=run.find(q=>q.t>=r0&&q.open.reduce((a,v)=>a+v,0)===0), was=at(run,r0).open.reduce((a,v)=>a+v,0); rs=was?(seal?` · ☔ rain at ${fmtH(r0)}: ${was} open rows, all sealed ${Math.round((seal.t-r0)*60)} min later`:` · ☔ rain at ${fmtH(r0)}: not all rows sealed`):` · ☔ rain at ${fmtH(r0)}: already sealed`; }
+  $('#ofRainS').innerHTML=OF.rain!=null?`2 h of saturated air from ${fmtH(OF.rain)} · tap again to clear`:'';
+  $('#ofSN').innerHTML=`${LOCS[OF.sloc].name} · ${MONTHS[OF.smo-1]} · ${fmtH(OF.t)}: wood ${o.d[3].toFixed(1)} % MC · <b style="color:${col}">${nO?nO+' / '+SKR+' rows open, breathing':'sealed'}</b> · open ${opn.toFixed(1)} h of this day, sealed ${(24-opn).toFixed(1)} h${rs}.`; }
+function drawBench(){ const P_=prep($('#ofB')); if(!P_) return; const {c,w,h}=P_, run=benchRun(), o=at(run,OF.t), e=o.e;
+  const sw=Math.min(w*0.4,190), sc=(h-36)/2.3, gx=14+sw*0.45, gy=h-22;   // side section, south to the right
+  L(c,[[10,gy],[10+sw,gy]],WH3,1);
+  const Z=z=>gx+z*sc, Yh=y=>gy-y*sc;
+  // the passive tape: seat slat → backrest → arch (one continuous line)
+  const prof=[]; prof.push([0.25,0.45],[-0.22,0.45]); for(let k=0;k<=8;k++){ const a=k/8*Math.PI/2; prof.push([-0.22-0.08*Math.sin(a),0.45+0.08*(1-Math.cos(a))]); }
+  for(let y=0.6;y<=1.45;y+=0.05) prof.push([-0.30-0.04*(y-0.6),y]);
+  for(let k=0;k<=12;k++){ const a=k/12*Math.PI/2, r=0.5; prof.push([-0.334+r-r*Math.cos(a),1.45+r*Math.sin(a)]); }   // the arch curls forward over the head
+  L(c,prof.map(([z,y])=>[Z(z),Yh(y)]),WH,2.5);
+  L(c,[[Z(0.22),Yh(0.45)],[Z(0.22),gy]],WH3,1.5); L(c,[[Z(-0.24),Yh(0.45)],[Z(-0.24),gy]],WH3,1.5);
+  const tz=prof[prof.length-1][0], ty=prof[prof.length-1][1];   // top of the arch = root of the active tip
+  const exm=Math.max(...o.ex), l=exm*BN.L;
+  if(l>0.03) L(c,[[Z(tz),Yh(ty)],[Z(tz+l),Yh(ty)]],ironbow(0.85),4);
+  const rr=(0.06+0.11*(1-exm))*sc; c.strokeStyle=ironbow(exm>0.5?0.8:0.5); c.lineWidth=3; c.beginPath(); c.arc(Z(tz+l)+rr*0.2,Yh(ty)-rr,rr,0,7); c.stroke();
+  // seated person
+  const px=Z(-0.12), py=Yh(0.47); L(c,[[px,py],[px+0.02*sc,py-0.55*sc]],WH2,1.3); L(c,[[px,py],[px+0.42*sc,py]],WH2,1.3); L(c,[[px+0.42*sc,py],[px+0.42*sc,gy]],WH2,1.3); c.strokeStyle=WH2; c.beginPath(); c.arc(px+0.03*sc,py-0.68*sc,0.11*sc,0,7); c.stroke();
+  if(e.alt>0.02){ const d=sunDir(e), k=Math.atan2(d[1],d[2]); const sx=Z(0.05)+Math.cos(k)*sc*2.2, sy=Yh(1.1)-Math.sin(k)*sc*2.2; L(c,[[sx,sy],[Z(0.05),Yh(1.1)]],'rgba(255,210,63,.6)',1,[3,3]); c.fillStyle='#ffd23f'; c.beginPath(); c.arc(sx,sy,4,0,7); c.fill(); }
+  T(c,'section · white = passive tape · orange = SMP tip · N ← → S',10,h-6,WH3,'left','middle',8);
+  const cx0=10+sw+18, cwid=w-cx0-8;
+  dayChart(c,cx0,10,cwid,h-36,run,q=>q.d[2],[42,48],20,75,'rgba(255,106,43,.45)',q=>q.ex.reduce((a,v)=>a+v,0)/BN.n,'°C');
+  { let seg_=[]; const fl=()=>{ if(seg_.length>1) L(c,seg_,'#9fd6ad',1.4); seg_=[]; }; run.forEach((q,j)=>{ if(q.sh==null){ fl(); return; } if(j%6===0) seg_.push([cx0+q.t/24*cwid,10+(h-36)-q.sh*(h-36)*0.95]); }); fl(); }
+  T(c,'tape temperature (white) · tips out (orange) · sitter in shade (green)',cx0,4,WH2,'left','middle',8);
+  const hot=run.filter(q=>q.e.T>=26&&q.e.ghi>=300&&q.sh!=null), shH=hot.reduce((a,q)=>a+q.sh,0)/Math.max(1,hot.length), op=run.filter(q=>q.ex.reduce((a,v)=>a+v,0)/BN.n>0.5);
+  $('#ofBN').innerHTML=`${LOCS[OF.bloc].name} · July · ${fmtH(OF.t)}: tape ${o.d[2].toFixed(1)} °C · <b style="color:#ff8c3a">${o.open.reduce((a,v)=>a+v,0)} / ${BN.n} tips out</b> · sitter ${e.alt<=0.02?'(night)':Math.round(o.sh*100)+' % in shade'} · strips out ${op.length?fmtH(op[0].t)+'–'+fmtH(op[op.length-1].t):'never'} · <b>sitter shaded ${Math.round(shH*100)} % of the hot hours</b>.`; }
+function drawOF(){ $('#ofTo').textContent=fmtH(OF.t); drawSkin(); drawBench(); }
+function initOF(){ seg($('#ofSC'),['ist','ank','lon','sin'],['Istanbul','Ankara','London','Singapore'],OF.sloc,v=>{ OF.sloc=v; drawOF(); });
+  seg($('#ofSM'),['1','4','7','10'],['Jan','Apr','Jul','Oct'],String(OF.smo),v=>{ OF.smo=+v; drawOF(); });
+  seg($('#ofBC'),['ank','ist','mad','phx'],['Ankara','Istanbul','Madrid','Phoenix'],OF.bloc,v=>{ OF.bloc=v; drawOF(); });
+  $('#ofT').oninput=e=>{ OF.t=+e.target.value; drawOF(); };
+  $('#ofRain').onclick=()=>{ OF.rain=OF.rain==null?Math.round(OF.t*4)/4:null; $('#ofRain').classList.toggle('on',OF.rain!=null); drawOF(); };
+  $('#ofPlay').onclick=()=>{ OF.play=!OF.play; $('#ofPlay').textContent=OF.play?'❚❚ pause':'▶ play the day'; };
+  let last=performance.now(); (function loop(now){ requestAnimationFrame(loop); const dt=Math.min(0.1,(now-last)/1000); last=now; if(!OF.play||!inView($('#func'))) return; OF.t=(OF.t+dt*1.2)%24; $('#ofT').value=OF.t; drawOF(); })(last);
+  drawOF(); }
 
 /* ================= SCENARIOS ================= */
 const SCN=[
  {id:'bal',t:'Balanced',sub:'Ankara · July · two-way SMP',set:{loc:'ank',month:7,mat:'smp',cloud:false,hour:8.5},txt:'Dry, hot continental summer. Roof surface passes 45 °C mid-morning; the centre strips go first, the edges follow; the whole canopy rolls back late afternoon.'},
  {id:'ext',t:'Extreme',sub:'Phoenix · July · SMP · passing clouds',set:{loc:'phx',month:7,mat:'smp',cloud:true,hour:7},txt:'41 °C air, strip surface above 75 °C, clouds cutting the sun. The 3 °C memory band keeps the canopy steady through each cloud. Risk: UV and heat ageing of the polymer.'},
+ {id:'rain',t:'Rain · v5',sub:'Istanbul · October · two-decay strip · shower at 14:00 (what-if)',set:{loc:'ist',month:10,mat:'smp',cloud:false,hour:13,rainAt:14},txt:'An autumn shower 14:00–16:00 (what-if). Strip surface about 20 °C: far too cool for the SMP, so v4 stays rolled and you get wet. In v5 the wood veneer soaks to about 30 % MC and passes 28 %: all 44 strips snap out at 14:46 (lag ≈ 46 min) and the pavilion becomes a rain cover. It rolls back at 16:04, once the veneer dries below 26 %.'},
  {id:'fail',t:'Failure',sub:'Istanbul · July · wood veneer',set:{loc:'ist',month:7,mat:'wood',cloud:false,hour:10},txt:'Humid sea air keeps the wood above 8.5 % moisture all day. The canopy never opens — you stand in full sun. This is why v4 switched to SMP.'},
 ];
 function drawScn(){ $('#scnCards').innerHTML=SCN.map(s=>`<div class="card scn" data-id="${s.id}"><div class="tag">${s.t}</div><h3>${s.sub}</h3><canvas style="height:120px;margin:8px 0" id="sc_${s.id}"></canvas><p>${s.txt}</p><div class="verdict" id="sv_${s.id}"></div><button style="margin-top:10px" data-go="${s.id}">Stand under this day ▸</button></div>`).join('');
-  SCN.forEach(s=>{ const p={grad:60,thrShift:0,band:null,cloud:s.set.cloud}, m=MATS[s.set.mat], run=dayRun(s.set.loc,s.set.month,s.set.mat,p,0.1).out; const P_=prep($('#sc_'+s.id)); if(!P_) return; const {c,w,h}=P_, X=t=>t/24*w;
+  SCN.forEach(s=>{ const p={grad:60,thrShift:0,band:null,cloud:s.set.cloud,wet:true,rainAt:s.set.rainAt}, m=MATS[s.set.mat], run=dayRun(s.set.loc,s.set.month,s.set.mat,p,0.1).out; const P_=prep($('#sc_'+s.id)); if(!P_) return; const {c,w,h}=P_, X=t=>t/24*w;
     c.save(); c.beginPath(); c.moveTo(0,h); run.forEach(o=>c.lineTo(X(o.t),h-o.e.ghi/1000*h*0.9)); c.lineTo(w,h); c.fillStyle='rgba(255,210,63,.12)'; c.fill(); c.restore();
     c.save(); c.beginPath(); c.moveTo(0,h); run.forEach(o=>c.lineTo(X(o.t),h-o.out*h*0.9)); c.lineTo(w,h); c.fillStyle='rgba(255,106,43,.45)'; c.fill(); c.restore();
+    if(s.set.rainAt!=null){ c.save(); c.beginPath(); c.moveTo(0,h); run.forEach(o=>c.lineTo(X(o.t),h-(o.ow.reduce((a,v)=>a+v,0)/NE)*h*0.9)); c.lineTo(w,h); c.fillStyle='rgba(127,200,214,.75)'; c.fill(); c.restore(); R(c,X(s.set.rainAt),0,X(s.set.rainAt+2)-X(s.set.rainAt),h,'rgba(160,200,255,.12)'); T(c,'☔ rain',X(s.set.rainAt)+3,10,'#a0c8ff','left','middle',9); }
     for(let t=0;t<=24;t+=6) T(c,fmtH(t),X(t)+(t===24?-2:2),h-8,WH2,t===24?'right':'left','middle',9);
     const op=run.filter(o=>o.out>0.5), k=classify(s.set.loc,s.set.month,s.set.mat,p);
     $('#sv_'+s.id).innerHTML=`<span style="color:${CLS[k].c}">● ${CLS[k].n}</span> · ${op.length?`out ${fmtH(op[0].t)}–${fmtH(op[op.length-1].t)}`:'never out'} · peak ${sval(m,Math.max(...run.map(o=>stim(o.e,m))))}`; });
-  $('#scnCards').onclick=e=>{ const b=e.target.closest('[data-go]'); if(!b) return; const s=SCN.find(x=>x.id===b.dataset.go); XP.loadDay({...s.set,grad:60,thrShift:0,band:null}); }; }
+  $('#scnCards').onclick=e=>{ const b=e.target.closest('[data-go]'); if(!b) return; const s=SCN.find(x=>x.id===b.dataset.go); XP.loadDay({...s.set,grad:60,thrShift:0,band:null,wet:true}); }; }
 
 
 /* ================= HARDWARE SECTION ================= */
 let HWF=null;
 function drawHW(){ const P_=prep($('#cvHW')); if(!P_) return; const {c,w,h}=P_; T(c,'STRIP SECTION · 1:2 (thickness × 15)',16,20,WH2);
-  const cx=w*0.34, cy=h*0.56, bw=Math.min(w*0.46,300), f=bw*0.2, lay=[[0,'rgba(30,34,40,1)','Dark top coat','SENSE',WH2,4],[1,OR,'SMP film 1.4 mm','REMEMBER · DECIDE',OR,14],[2,'#e8dccf','GFRP tape 0.6 mm','RESPOND · HOLD',WH,7]];
+  const cx=w*0.34, cy=h*0.56, bw=Math.min(w*0.46,300), f=bw*0.2, lay=[[0,'rgba(30,34,40,1)','Dark top coat','SENSE',WH2,4],[1,OR,'SMP film 1.4 mm','HEAT · REMEMBER · DECIDE',OR,14],[2,'#e8dccf','GFRP tape 0.6 mm','RESPOND · HOLD',WH,7],[3,'#7fc8d6','Wood veneer 0.6 mm (v5)','WET · SWELLS · DECIDE','#7fc8d6',7]];
   let off=0; const arc=(o,col,th)=>{ c.save(); c.strokeStyle=col; c.lineWidth=th; c.beginPath(); c.moveTo(cx-bw/2,cy+o); c.quadraticCurveTo(cx,cy-2*f+o,cx+bw/2,cy+o); c.stroke(); c.restore(); };
   lay.forEach(([i,col,n,role,tc,th])=>{ const o=off+th/2; c.save(); c.globalAlpha=HWF==null||HWF===i?1:0.25; if(HWF===i){ c.shadowColor=col; c.shadowBlur=20; } arc(o,col,th); c.restore(); const y=cy-f+o, lx=cx+bw/2+18, ly=46+i*58; L(c,[[cx+bw*0.18,y-f*0.04],[lx-6,ly+6]],WH3,1); T(c,n,lx,ly,tc,'left','middle',12,true); T(c,role,lx,ly+16,WH2,'left','middle',10.5); off+=th+1; });
   // width dims
@@ -1161,6 +1388,13 @@ void main(){ vP=aP; vN=aN; vC=aC; gl_Position=uVP*vec4(aP,1.); }`;
 const FS=`#version 300 es
 precision highp float; in vec3 vP; in vec3 vN; in vec4 vC;
 uniform vec3 uSun; uniform vec3 uSunC; uniform vec3 uAmb; uniform vec3 uCam; uniform vec3 uFog; uniform float uFogD; uniform vec4 uR[48]; uniform int uNR; uniform float uH; uniform int uMode; uniform int uTh; uniform float uI;
+uniform vec3 uBg; uniform vec3 uInk; uniform vec3 uHotC; uniform vec3 uCoolC; uniform float uK; uniform float uSpec;
+vec3 spec(float x){ x=clamp(x,0.,1.); vec3 c0=vec3(.25,.35,.76),c1=vec3(.22,.61,.72),c2=vec3(.51,.70,.81),c3=vec3(.58,.30,.61),c4=vec3(.82,.50,.60),c5=vec3(.73,.58,.26),c6=vec3(.64,.25,.25);  /* colours sampled from Zehra's reference (k-means) */
+  if(x<.16) return mix(c0,c1,x/.16); if(x<.34) return mix(c1,c2,(x-.16)/.18); if(x<.5) return mix(c2,c3,(x-.34)/.16); if(x<.66) return mix(c3,c4,(x-.5)/.16); if(x<.84) return mix(c4,c5,(x-.66)/.18); return mix(c5,c6,(x-.84)/.16); }
+float hsh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ return .55*vn(p)+.3*vn(p*2.3+7.1)+.15*vn(p*5.1+3.3); }
+float band(float x){ float q=x*7.; return (floor(q)+smoothstep(.55,1.,fract(q)))/7.; }
 out vec4 o;
 vec3 ib(float x){ x=clamp(x,0.,1.); vec3 c0=vec3(.063,.063,.071),c1=vec3(.173,.129,.106),c2=vec3(.471,.188,.086),c3=vec3(.839,.306,.11),c4=vec3(1.,.478,.204),c5=vec3(1.,.729,.502),c6=vec3(1.,.949,.894);
   if(x<.18) return mix(c0,c1,x/.18); if(x<.38) return mix(c1,c2,(x-.18)/.2); if(x<.56) return mix(c2,c3,(x-.38)/.18); if(x<.72) return mix(c3,c4,(x-.56)/.16); if(x<.87) return mix(c4,c5,(x-.72)/.15); return mix(c5,c6,(x-.87)/.13); }
@@ -1186,33 +1420,46 @@ void main(){ vec3 n=normalize(vN); vec3 V=normalize(uCam-vP); if(dot(n,V)<0.) n=
   if(uMode==1){ vec2 g=vP.xz; bool deck=abs(g.x)<5.4&&abs(g.y)<4.2; bool path=abs(g.x)<1.1&&g.y>4.&&g.y<60.;
     float den=deck?9.:(path?6.:3.); float dm=dot2(g*den,.3,deck?.05:(path?.2:.45),1.6);
     bool lit=sh>0.5&&day>0.5;
-    vec3 hot=uTh==1?ib(.3+.3*uI):ib(.36+.46*uI)*1.2, cool=uTh==1?ib(.12):vec3(.6,.67,.72)*(day>0.5?.8:.35);
-    vec3 dc=lit?hot:cool; if(!deck&&!path) dc*=.5;
+    vec3 hot=uTh==1?ib(.3+.3*uI):uHotC*(.75+.45*uI), cool=uTh==1?ib(.12):uCoolC*(day>0.5?1.:.55);
+    vec3 dc=lit?hot:cool; float wgt=(!deck&&!path)?.55:1.;
+    if(uSpec>.5&&uTh==0){ float nz=fbm(g*.22+vec2(0.,g.x*.08)); float nb=fbm(g*.9); dc=lit? spec(band(.45+.3*uI+.6*(nz-.5)+.12*(nb-.5))) : spec(band(.02+.6*nz+.1*nb))*(day>0.5?1.:.6); dc=mix(dc,vec3(.95,.93,.9),.35*pow(nb,4.)); dc*=1.35; wgt=(!deck&&!path)?.7:1.; }
     float fade=exp(-dist*.035);
     float gr=(gridl(g,fw)*.05+gridl(g/5.,fw/5.)*.07)*fade;
     vec2 e=abs(g)-vec2(5.4,4.2); float edge=(1.-smoothstep(0.,max(fw.x,fw.y)*1.5,abs(max(e.x,e.y))))*step(max(e.x,e.y),.05);
-    col=vec3(.012)+dc*dm+vec3(gr)+vec3(.75)*edge*fade; }
+    col=mix(uBg,dc,clamp(dm*wgt,0.,1.)); col=mix(col,uInk,clamp(gr*1.6+edge*fade*.75,0.,1.)); }
   else if(vC.a<0.995){ /* strips, markers: they glow in their own colour */
-    float dm=dot3(vP*34.,n,.3,.1,1.9,.55); col=base*.08+base*1.5*dm; }
+    float dm=dot3(vP*34.,n,.3,.1,1.9,.55); col=mix(uBg+(base-uBg)*.08,base*uK,clamp(dm*1.5,0.,1.)); }
   else { float lum=dot(base,vec3(.3,.59,.11)), li=.38+.62*d*sh*day; float dm=dot3(vP*16.,n,.3,.3,1.6,.12);
-    vec3 dc=(uTh==1?vec3(.42):vec3(.92,.91,.87)*(.3+lum*1.1))*li; col=vec3(.013)+dc*dm; }
-  float f=1.-exp(-dist*uFogD*4.); col=mix(col,vec3(0.),clamp(f,0.,.94));
+    vec3 dc=uTh==1?vec3(.42)*li:mix(uBg,uInk,clamp((.3+lum*1.1)*li,0.,1.));
+    if(uSpec>.5&&uTh==0){ float nz=fbm(vec2(vP.x+vP.z,vP.y*2.2)*.35); float nb=fbm(vec2(vP.x-vP.z,vP.y*6.)*.9); float x=band(clamp(vP.y/9.,0.,1.)*.5+.8*(nz-.4)+.15*(nb-.5)+.12); dc=spec(x)*(.75+.7*li)*(.8+lum*.4)*1.3; dc=mix(dc,vec3(.95,.93,.9),.3*pow(nb,4.)); }
+    col=mix(uBg,dc,clamp(dm,0.,1.)); }
+  float f=1.-exp(-dist*uFogD*4.); col=mix(col,uBg,clamp(f,0.,.94));
   o=vec4(col,1.); }`;
 
 const VSS=`#version 300 es
 layout(location=0) in vec2 aP; uniform mat4 uInv; out vec3 vD; void main(){ vec4 w=uInv*vec4(aP,1.,1.); vD=w.xyz/w.w; gl_Position=vec4(aP,0.,1.); }`;
 const FSS=`#version 300 es
-precision highp float; in vec3 vD; uniform vec3 uSun; uniform vec3 uZen; uniform vec3 uHor; uniform float uDay; uniform float uDim; out vec4 o;
+precision highp float; in vec3 vD; uniform vec3 uSun; uniform vec3 uZen; uniform vec3 uHor; uniform float uDay; uniform float uDim; uniform vec3 uBg; uniform vec3 uInk; out vec4 o;
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-void main(){ vec3 d=normalize(vD); vec3 c=vec3(.006,.006,.007);
-  c+=vec3(.05,.05,.052)*exp(-abs(d.y)*70.);                       /* horizon line */
+void main(){ vec3 d=normalize(vD); vec3 c=uBg;
+  c=mix(c,uInk,.07*exp(-abs(d.y)*70.));                       /* horizon line */
   if(d.y>0.){ vec2 sp=vec2(atan(d.z,d.x)*58.,asin(d.y)*58.); vec2 id=floor(sp), f=fract(sp)-.5; float h=hash(id);
-    c+=vec3(.5)*step(.982,h)*(1.-smoothstep(.04,.12,length(f)))*(.4+.6*(1.-uDay*.6)); }   /* sparse point dome */
+    c=mix(c,uInk,.5*step(.982,h)*(1.-smoothstep(.04,.12,length(f)))*(.4+.6*(1.-uDay*.6))); }   /* sparse point dome */
   if(uSun.y>-0.05){ float an=acos(clamp(dot(d,uSun),-1.,1.)); vec3 sc=mix(vec3(1.,.55,.3),vec3(1.,.82,.6),uDay);
-    c+=sc*(1.-smoothstep(0.,.004,abs(an-.045)))*.9 + sc*(1.-smoothstep(.006,.012,an)) + sc*exp(-an*9.)*.06*uDay; }  /* sun: thin ring + core */
-  o=vec4(c*uDim,1.); }`;
+    float sm=(1.-smoothstep(0.,.004,abs(an-.045)))*.9+(1.-smoothstep(.006,.012,an)); c=mix(c,sc,clamp(sm,0.,1.)); c=mix(c,sc,exp(-an*9.)*.06*uDay); }  /* sun: thin ring + core */
+  o=vec4(uDim<1.?c*uDim:c,1.); }`;
 
-const XP={t:9,run:true,speed:0.5,S:null,mat:'smp',loc:'ank',month:7,cloud:false,p:{grad:60,thrShift:0,band:null},
+
+/* colour palettes for the 1:1 point field (only colours change; the point language stays) */
+const PALS={
+  orig:{name:'Original',bg:[0,0,0],ink:[.92,.91,.87],hot:[1,.58,.27],cool:[.6,.67,.72],k:1.5,heat:null,wet:[.5,.8,.88],wetB:[.2,.42,.5],rain:[.55,.72,1]},
+  night:{name:'Night blue',bg:[.035,.05,.085],ink:[.78,.83,.9],hot:[.98,.72,.45],cool:[.45,.55,.68],k:1.05,heat:[.98,.62,.38],wet:[.42,.82,.74],wetB:[.2,.45,.42],rain:[.6,.72,.9]},
+  paper:{name:'Paper',bg:[.93,.92,.89],ink:[.16,.17,.2],hot:[.85,.42,.2],cool:[.42,.46,.52],k:.85,heat:[.86,.36,.16],wet:[.08,.5,.54],wetB:[.05,.32,.36],rain:[.25,.38,.6]},
+  spectral:{name:'Reference colours',spec:true,bg:[0,0,0],ink:[.9,.88,.86],hot:[.73,.58,.26],cool:[.25,.35,.76],k:1.35,heat:[.82,.5,.6],wet:[.26,.74,.86],wetB:[.25,.35,.76],rain:[.62,.82,.95],rolled:[.58,.30,.61]},
+  warm:{name:'Warm grey',bg:[.10,.10,.11],ink:[.86,.84,.8],hot:[1,.62,.48],cool:[.62,.62,.62],k:1.1,heat:[1,.55,.42],wet:[.55,.86,.8],wetB:[.28,.48,.45],rain:[.7,.75,.85]}};
+function specJS(x){ x=Math.max(0,Math.min(1,x)); const C=[[.25,.35,.76],[.22,.61,.72],[.51,.70,.81],[.58,.30,.61],[.82,.50,.60],[.73,.58,.26],[.64,.25,.25]], P=[0,.16,.34,.5,.66,.84,1]; let i=0; while(i<5&&x>P[i+1]) i++; const t=(x-P[i])/(P[i+1]-P[i]); return C[i].map((v,j)=>v+(C[i+1][j]-v)*t); }
+function pal(){ return PALS[XP.pal]||PALS.orig; }
+const XP={pal:'spectral',t:9,run:true,speed:0.5,S:null,mat:'smp',loc:'ank',month:7,cloud:false,p:{grad:60,thrShift:0,band:null,wet:true},
   cam:{x:1.1,y:1.6,z:2.2,yaw:-1.45,pitch:0.3}, mode:'fp', axo:{az:0.75,el:0.62,zoom:9.5}, thermal:false, keys:{}, gl:null, e:null, pick:-1, hudT:0, walker:0, dragged:false};
 const GLX={};
 function xpInit(){ const cv=$('#gl'); const gl=cv.getContext('webgl2',{antialias:true}); if(!gl){ $('#hint').textContent='WebGL2 is not available in this browser.'; return; } GLX.gl=gl; XP.gl=gl;
@@ -1238,16 +1485,22 @@ function buildStatic(g,gf){ const steel=[.32,.34,.37,1], alu=[.75,.77,.8,1], woo
   for(const x of [-3.4,0,3.4]) g.box(x-0.08,0,-0.08,x+0.08,SPY,0.08,steel);
   g.box(-XMAX,SPY,-0.2,XMAX,SPY+0.2,0.2,alu);
   for(const x of [-3.4,0,3.4]) g.box(x-0.25,0,-0.25,x+0.25,0.04,0.25,[.5,.5,.5,1]);
-  // benches
-  for(const [bx,bz] of [[-2.2,-1.5],[2.2,1.5],[1.8,-2.2]]){ g.box(bx-0.9,0.42,bz-0.22,bx+0.9,0.47,bz+0.22,wood); g.box(bx-0.8,0,bz-0.18,bx-0.7,0.42,bz+0.18,steel); g.box(bx+0.7,0,bz-0.18,bx+0.8,0.42,bz+0.18,steel); }
-  human(g,-2.2,-1.62,0,true,[.75,.35,.3,1]); human(g,1.6,-0.9,2.4,false,[.25,.45,.6,1]); human(g,2.6,1.38,Math.PI,true,[.85,.75,.4,1]); human(g,-4.2,2.6,-0.6,false,[.4,.55,.35,1]);
+  // shade-growing seats: passive GFRP tape bent seat -> back -> arch (the SMP tips are dynamic)
+  const tape=[.78,.86,.95,.98], tape2=[.5,.58,.68,.98];
+  for(const [sx,sz] of SEATS){ for(let i=0;i<SEAT_N;i++){ const x0=sx+(i-(SEAT_N-1)/2)*0.34-0.15, x1=x0+0.30;
+      for(let k=0;k<SEAT_PROF.length-1;k++){ const [za,ya]=SEAT_PROF[k],[zb,yb]=SEAT_PROF[k+1]; g.quad([x0,ya,sz+za],[x1,ya,sz+za],[x1,yb,sz+zb],[x0,yb,sz+zb],tape); g.quad([x0,ya-0.012,sz+za],[x0,yb-0.012,sz+zb],[x1,yb-0.012,sz+zb],[x1,ya-0.012,sz+za],tape2); } }
+    const w=(SEAT_N-1)/2*0.34+0.15; for(const xx of [sx-w+0.05,sx+w-0.05]){ g.box(xx-0.02,0,sz+0.18,xx+0.02,0.45,sz+0.22,steel); g.box(xx-0.02,0,sz-0.36,xx+0.02,0.45,sz-0.32,steel); } }
+  human(g,SEATS[0][0]-0.2,SEATS[0][1]-0.17,0,true,[.75,.35,.3,1]); human(g,1.6,-0.9,2.4,false,[.25,.45,.6,1]); human(g,SEATS[2][0]+0.2,SEATS[2][1]-0.17,0,true,[.85,.75,.4,1]); human(g,-4.2,2.6,-0.6,false,[.4,.55,.35,1]);
+  // breathing skin: frame (flaps are dynamic)
+  for(const zz of [SKIN.z0-0.06,SKIN.z1+0.06]) g.box(SKIN.x-0.05,0,zz-0.04,SKIN.x+0.05,SKIN.y1+0.12,zz+0.04,steel);
+  g.box(SKIN.x-0.05,SKIN.y1+0.08,SKIN.z0-0.1,SKIN.x+0.05,SKIN.y1+0.14,SKIN.z1+0.1,steel);
   const leaf=[.2,.33,.17,1], bark=[.32,.24,.17,1];
   for(const [tx,tz,s] of [[-9,7,1],[10,-6,1.2],[-11,-8,1.1],[14.5,8.5,0.9],[-6,15,1.3],[14,2,1],[-15,1,1.2],[4,-13,1.1],[-3,-16,1.3],[17,-12,1.4]]){ g.box(tx-.15*s,0,tz-.15*s,tx+.15*s,2.2*s,tz+.15*s,bark); g.cone(tx,1.6*s,tz,1.9*s,2.4*s,9,leaf); g.cone(tx,2.8*s,tz,1.4*s,2.2*s,9,[.24,.38,.2,1]); }
   for(const [bx,bz,w,d,h] of [[-35,-40,18,12,9],[-10,-48,14,10,14],[18,-42,22,12,7],[45,-10,10,24,11],[-48,8,12,20,8],[40,30,16,12,10],[-30,42,20,10,6]]) gf.box(bx-w/2,0,bz-d/2,bx+w/2,h,bz+d/2,[.78,.74,.68,1]); }
 function xpCol(){ const m=MATS[XP.mat]; return rgb(m.col); }
-function buildDyn(g,S){ const m=MATS[XP.mat], mc=xpCol(), f0=0.06, NL=10, NW=5; let top, bot;
+function buildDyn(g,S){ const m=MATS[XP.mat], mc=(pal().heat&&XP.mat==='smp')?pal().heat:xpCol(), f0=0.06, NL=10, NW=5; let top, bot;
   for(let i=0;i<NE;i++){ const el=ELS[i], ex=S[i].ex, L=ex*P.L, s=el.s, z0=s*0.2, yb=SPY+0.21; const f=f0*(0.25+0.75*ex);
-    { const k=ex, c0=[.72,.72,.69]; bot=[0,1,2].map(j=>c0[j]+(mc[j]-c0[j])*k).concat(0.98); top=bot.slice(0,3).map(v=>v*0.55).concat(0.98); }
+    { const k=ex, c0=pal().rolled||[.72,.72,.69], cc=(S[i].ow&&!S[i].oh)?pal().wet:(pal().spec&&XP.mat==='smp'?specJS(.6+.4*tsN(S[i].d)+.04*Math.sin(i*1.7)).map(v=>Math.min(1,v*1.25)):mc); bot=[0,1,2].map(j=>c0[j]+(cc[j]-c0[j])*k).concat(0.98); top=bot.slice(0,3).map(v=>v*0.55).concat(0.98); }
     if(XP.thermal){ const x=m.sig==='hum'?(20-S[i].d)/16:tsN(S[i].d), c3=ibRGB(x).map(v=>v/255); bot=[c3[0],c3[1],c3[2],0.99]; top=[c3[0]*0.85,c3[1]*0.85,c3[2]*0.85,0.99]; }
     if(L>0.03){ for(let a=0;a<NL;a++){ const za=z0+s*L*a/NL, zb=z0+s*L*(a+1)/NL, droop=k=>-0.03*ex*(k)**2;
         const ya0=droop(a/NL), yb0=droop((a+1)/NL);
@@ -1256,6 +1509,24 @@ function buildDyn(g,S){ const m=MATS[XP.mat], mc=xpCol(), f0=0.06, NL=10, NW=5; 
     const r=0.07+0.08*(1-ex), cz=z0+s*L, cy=yb+r+0.01, N=14;
     for(let k=0;k<N;k++){ const a1=k/N*6.283, a2=(k+1)/N*6.283, p=(a,x)=>[x,cy-r*Math.cos(a),cz+s*r*Math.sin(a)];
       g.quad(p(a1,el.x-SW/2),p(a2,el.x-SW/2),p(a2,el.x+SW/2),p(a1,el.x+SW/2),bot); g.tri([el.x-SW/2,cy,cz],p(a1,el.x-SW/2),p(a2,el.x-SW/2),top); g.tri([el.x+SW/2,cy,cz],p(a2,el.x+SW/2),p(a1,el.x+SW/2),top); } }
+  // seats: the SMP tip leaves the top of the arch and snaps forward over the head
+  if(XP.seatS){ const top=SEAT_PROF[SEAT_PROF.length-1], yb=top[1];
+    for(const [sx,sz] of SEATS) for(let i=0;i<SEAT_N;i++){ const st=XP.seatS[i], ex=st.ex, L=ex*SEAT_L, x0=sx+(i-(SEAT_N-1)/2)*0.34-0.15, x1=x0+0.30, z0=sz+top[0];
+      const cs=(st.ow&&!st.oh)?pal().wet:mc; let cB=[.72+(cs[0]-.72)*ex,.72+(cs[1]-.72)*ex,.69+(cs[2]-.69)*ex,0.98]; if(XP.thermal){ const c3=ibRGB(tsN(st.d)).map(v=>v/255); cB=[c3[0],c3[1],c3[2],0.99]; } const cT=[cB[0]*0.6,cB[1]*0.6,cB[2]*0.6,0.98];
+      if(L>0.03){ g.quad([x0,yb+0.01,z0],[x1,yb+0.01,z0],[x1,yb+0.01,z0+L],[x0,yb+0.01,z0+L],cT); g.quad([x0,yb,z0],[x0,yb,z0+L],[x1,yb,z0+L],[x1,yb,z0],cB); }
+      const r=0.06+0.11*(1-ex), cz=z0+L, cy=yb+r+0.01, N=12;
+      for(let k=0;k<N;k++){ const a1=k/N*6.283, a2=(k+1)/N*6.283, q=(a,x)=>[x,cy-r*Math.cos(a),cz+r*Math.sin(a)]; g.quad(q(a1,x0),q(a2,x0),q(a2,x1),q(a1,x1),cB); } } }
+  // breathing skin: flaps hinged at the top edge swing out (towards the pavilion) when the wood is dry
+  const r_open=()=>pal().wet.concat(.98);
+  if(XP.skinS){ const fh=(SKIN.y1-SKIN.y0)/SKIN.rows, fw=(SKIN.z1-SKIN.z0)/SKIN.cols, wd=r_open(), wd2=pal().wetB.concat(.98);
+    for(let r=0;r<SKIN.rows;r++){ const ex=XP.skinS[r].ex, a=ex*1.15, yt=SKIN.y1-r*fh, h=fh*0.94;
+      for(let q=0;q<SKIN.cols;q++){ const za=SKIN.z0+q*fw+0.015, zb=za+fw-0.03, xb=SKIN.x-Math.sin(a)*h, ybm=yt-Math.cos(a)*h;
+        g.quad([SKIN.x,yt,za],[SKIN.x,yt,zb],[xb,ybm,zb],[xb,ybm,za],wd); g.quad([SKIN.x+0.012,yt,za],[xb+0.012,ybm,za],[xb+0.012,ybm,zb],[SKIN.x+0.012,yt,zb],wd2); } } }
+  // rain (what-if)
+  if(rainNow()){ const cx=XP.mode==='axo'?0:XP.cam.x, cz=XP.mode==='axo'?0:XP.cam.z, tt=performance.now()/1000, rc=pal().rain.concat(.98);
+    for(let k=0;k<450;k++){ const hx=Math.sin(k*12.9898)*43758.5453, hz=Math.sin(k*78.233)*43758.5453, hy=Math.sin(k*39.425)*43758.5453; const fx=hx-Math.floor(hx), fz=hz-Math.floor(hz), fy=hy-Math.floor(hy);
+      const x=cx+(fx-0.5)*16, z=cz+(fz-0.5)*16, y=((fy*7-tt*6)%7+7)%7, l=0.45, r=0.025;
+      g.quad([x-r,y,z],[x+r,y,z],[x+r,y+l,z],[x-r,y+l,z],rc); g.quad([x,y,z-r],[x,y,z+r],[x,y+l,z+r],[x,y+l,z-r],rc); } }
   // walker crossing the deck
   const w=XP.walker, wx=-12+((w*1.1)%28); human(g,wx,-3.6,Math.PI/2,false,[.6,.3,.5,1]);
   if(XP.mode==='axo'){ human(g,XP.cam.x,XP.cam.z,XP.cam.yaw+Math.PI,false,[1,.42,.17,.98]); const e=XP.e; if(e&&e.alt>0.02){ const d=sunDir(e), c=[d[0]*13,1.5+d[1]*13,d[2]*13], r=0.7, Y=[1,.83,.55,0.98]; const P6=[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]].map(p=>V3.add(c,p)); for(const [a,b,cc] of [[0,2,4],[4,2,1],[1,2,5],[5,2,0],[4,3,0],[1,3,4],[5,3,1],[0,3,5]]) g.tri(P6[a],P6[b],P6[cc],Y); } } }
@@ -1263,39 +1534,39 @@ function skyCols(e){ const a=e.alt, sm=(x,a0,b0)=>{ const t=clamp((x-a0)/(b0-a0)
   const hor=mix(mix([.03,.05,.1],[.95,.55,.32],t1),[.7,.8,.92],t2), zen=mix(mix([.01,.02,.06],[.18,.25,.48],t1),[.16,.38,.74],t2);
   const cf=e.cf||1; const sunC=mix([1,.55,.3],[1,.95,.88],t2).map(v=>v*Math.min(1.25,e.dni/850)*1.0);
   const amb=mix(hor,zen,0.55).map(v=>v*0.75*(cf<1?1.1:1)+0.02); return {hor,zen,sunC,amb,day:t1}; }
-function xpPrewarm(){ const m=MATS[XP.mat], p={...XP.p,cloud:XP.cloud}; const t0=XP.t-10; let S=initState(env(t0,XP.month,XP.loc,XP.cloud),m); for(let t=t0;t<XP.t;t+=0.05) stepState(S,env(t,XP.month,XP.loc,XP.cloud),0.05,m,p); S.forEach(s=>s.ex=s.open); XP.S=S; XP.tch=ELS.map(()=>null); }
+function xpPrewarm(){ const m=MATS[XP.mat], p={...XP.p,cloud:XP.cloud}; const t0=XP.t-10; let S=initState(env(t0,XP.month,XP.loc,XP.cloud),m); XP.seatS=null; XP.skinS=null; for(let t=t0;t<XP.t;t+=0.05){ const e=rainEnv(env(t,XP.month,XP.loc,XP.cloud)); stepState(S,e,0.05,m,p); extraStep(e,0.05); } S.forEach(s=>s.ex=s.open); XP.seatS.forEach(s=>s.ex=s.open); XP.skinS.forEach(s=>s.ex=s.open); XP.S=S; XP.tch=ELS.map(()=>null); }
 function xpFrame(dt){ const gl=GLX.gl; if(!gl) return; const m=MATS[XP.mat], p={...XP.p,cloud:XP.cloud};
-  if(XP.run){ const dh=dt*XP.speed; const n=Math.max(1,Math.ceil(dh/0.02)); for(let k=0;k<n;k++){ XP.t+=dh/n; const e=env(XP.t,XP.month,XP.loc,XP.cloud); const o0=XP.S.map(s=>s.open); stepState(XP.S,e,dh/n,m,p); XP.S.forEach((s,i)=>{ if(s.open!==o0[i]) XP.tch[i]=XP.t; }); } if(XP.t>=24) XP.t-=24; $('#xT').value=XP.t; }
+  if(XP.run){ const dh=dt*XP.speed; const n=Math.max(1,Math.ceil(dh/0.02)); for(let k=0;k<n;k++){ XP.t+=dh/n; const e=xpEnv(XP.t); const o0=XP.S.map(s=>s.open); stepState(XP.S,e,dh/n,m,p);extraStep(e,dh/n); XP.S.forEach((s,i)=>{ if(s.open!==o0[i]) XP.tch[i]=XP.t; }); } if(XP.t>=24) XP.t-=24; $('#xT').value=XP.t; }
   XP.walker+=dt;
   // movement
   const c=XP.cam, sp=1.4*dt, K=XP.keys, fx=Math.sin(c.yaw), fz=-Math.cos(c.yaw); let mx=0,mz=0;
   if(K.f){ mx+=fx; mz+=fz; } if(K.b){ mx-=fx; mz-=fz; } if(K.l){ mx+=fz; mz-=fx; } if(K.r){ mx-=fz; mz+=fx; }
   if(mx||mz){ const l=Math.hypot(mx,mz); c.x=clamp(c.x+mx/l*sp*(K.run?2.2:1),-40,40); c.z=clamp(c.z+mz/l*sp*(K.run?2.2:1),-40,40); if(c.y<1.3) c.y=1.6; }
-  const e=env(XP.t,XP.month,XP.loc,XP.cloud); XP.e=e;
+  const e=xpEnv(XP.t); XP.e=e;
   const cv=$('#gl'), pr=Math.min(1.75,devicePixelRatio||1), W=Math.round(cv.clientWidth*pr), H=Math.round(cv.clientHeight*pr); if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
   gl.viewport(0,0,W,H); const as=W/H, fov=(as<1?78:62)*D2R, AX=XP.mode==='axo';
   let eye, Pm, Vm; const sun=sunDir(e), sk=skyCols(e);
   if(AX){ const A=XP.axo, ad=[Math.sin(A.az)*Math.cos(A.el),Math.sin(A.el),Math.cos(A.az)*Math.cos(A.el)], tgt=[0,1.2,0], Z=A.zoom*(as<1?1.6:1); eye=V3.add(tgt,V3.sc(ad,80)); Pm=M4.ortho(-Z*as,Z*as,-Z,Z,1,200); Vm=M4.look(eye,tgt,[0,1,0]);
-    gl.clearColor(0.02,0.02,0.022,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); }
+    { const b=XP.thermal?[.02,.02,.022]:pal().bg; gl.clearColor(b[0],b[1],b[2],1); } gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); }
   else { eye=[c.x,c.y,c.z]; const dir=[Math.sin(c.yaw)*Math.cos(c.pitch),Math.sin(c.pitch),-Math.cos(c.yaw)*Math.cos(c.pitch)]; Pm=M4.persp(fov,as,0.05,500); Vm=M4.look(eye,V3.add(eye,dir),[0,1,0]);
     const Vr=M4.look([0,0,0],dir,[0,1,0]), inv=M4.inv(M4.mul(Pm,Vr));
-    gl.disable(gl.DEPTH_TEST); gl.useProgram(GLX.sky.p); const su=GLX.sky.u; gl.uniformMatrix4fv(su.uInv,false,inv); gl.uniform3fv(su.uSun,sun); gl.uniform3fv(su.uZen,sk.zen); gl.uniform3fv(su.uHor,sk.hor); gl.uniform1f(su.uDay,sk.day); gl.uniform1f(su.uDim,XP.thermal?0.3:1); gl.bindVertexArray(GLX.sq.vao); gl.drawArrays(gl.TRIANGLES,0,6);
+    gl.disable(gl.DEPTH_TEST); gl.useProgram(GLX.sky.p); const su=GLX.sky.u; gl.uniformMatrix4fv(su.uInv,false,inv); gl.uniform3fv(su.uSun,sun); gl.uniform3fv(su.uZen,sk.zen); gl.uniform3fv(su.uHor,sk.hor); gl.uniform1f(su.uDay,sk.day); gl.uniform1f(su.uDim,XP.thermal?0.3:1); gl.uniform3fv(su.uBg,XP.thermal?[.006,.006,.007]:pal().bg); gl.uniform3fv(su.uInk,XP.thermal?[.5,.5,.5]:pal().ink); gl.bindVertexArray(GLX.sq.vao); gl.drawArrays(gl.TRIANGLES,0,6);
     gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); }
   const VP=M4.mul(Pm,Vm);
   const g=new Geo(); buildDyn(g,XP.S); up(GLX.dy,g.t);
   const rects=stripRects(XP.S,P.L).slice(0,48), rf=new Float32Array(48*4); rects.forEach((r,i)=>rf.set(r,i*4));
-  gl.useProgram(GLX.pr.p); const u=GLX.pr.u; gl.uniformMatrix4fv(u.uVP,false,VP); gl.uniform3fv(u.uSun,sun); gl.uniform3fv(u.uSunC,sk.sunC); gl.uniform3fv(u.uAmb,sk.amb); gl.uniform3fv(u.uCam,eye); gl.uniform3fv(u.uFog,XP.thermal?[.05,.05,.055]:sk.hor); gl.uniform1f(u.uFogD,AX?0:0.006); gl.uniform1i(u.uTh,XP.thermal?1:0); gl.uniform1f(u.uI,Math.min(1,e.ghi/1000));
+  gl.useProgram(GLX.pr.p); const u=GLX.pr.u; gl.uniformMatrix4fv(u.uVP,false,VP); gl.uniform3fv(u.uSun,sun); gl.uniform3fv(u.uSunC,sk.sunC); gl.uniform3fv(u.uAmb,sk.amb); gl.uniform3fv(u.uCam,eye); gl.uniform3fv(u.uFog,XP.thermal?[.05,.05,.055]:sk.hor); gl.uniform1f(u.uFogD,AX?0:0.006); gl.uniform1i(u.uTh,XP.thermal?1:0); { const Q=pal(), th=XP.thermal; gl.uniform3fv(u.uBg,th?[0,0,0]:Q.bg); gl.uniform3fv(u.uInk,th?[.92,.91,.87]:Q.ink); gl.uniform3fv(u.uHotC,Q.hot); gl.uniform3fv(u.uCoolC,Q.cool); gl.uniform1f(u.uK,th?1.5:Q.k); gl.uniform1f(u.uSpec,Q.spec?1:0); } gl.uniform1f(u.uI,Math.min(1,e.ghi/1000));
   gl.uniform4fv(u.uR,rf); gl.uniform1i(u.uNR,rects.length); gl.uniform1f(u.uH,SPY+0.2);
   gl.uniform1i(u.uMode,1); const gb=AX?GLX.pl:GLX.gr; gl.bindVertexArray(gb.vao); gl.drawArrays(gl.TRIANGLES,0,gb.n);
   gl.uniform1i(u.uMode,0); if(!AX){ gl.bindVertexArray(GLX.far.vao); gl.drawArrays(gl.TRIANGLES,0,GLX.far.n); } gl.bindVertexArray(GLX.st.vao); gl.drawArrays(gl.TRIANGLES,0,GLX.st.n); gl.bindVertexArray(GLX.dy.vao); gl.drawArrays(gl.TRIANGLES,0,GLX.dy.n); gl.bindVertexArray(null);
   // pick the strip tip nearest the centre of view
-  let best=-1,bd=1e9,bp=null; const cw=cv.clientWidth, ch=cv.clientHeight;
-  for(let i=0;i<NE;i++){ const el=ELS[i], L=XP.S[i].ex*P.L, wp=[el.x,SPY+0.3,el.s*(0.2+L)], q=[0,1,2,3].map(r=>VP[r]*wp[0]+VP[r+4]*wp[1]+VP[r+8]*wp[2]+VP[r+12]); if(q[3]<=0.1) continue; const sx=(q[0]/q[3]*0.5+0.5)*cw, sy=(1-(q[1]/q[3]*0.5+0.5))*ch; if(sx<0||sx>cw||sy<0||sy>ch) continue; const d=Math.hypot(sx-cw/2,sy-ch*0.45); if(d<bd){ bd=d; best=i; bp=[sx,sy]; } }
+  let best=-1,bd=1e9,bp=null; const cw=cv.clientWidth, ch=cv.clientHeight, PT0=xpPointer(cw,ch);
+  for(let i=0;i<NE;i++){ const el=ELS[i], L=XP.S[i].ex*P.L, wp=[el.x,SPY+0.3,el.s*(0.2+L)], q=[0,1,2,3].map(r=>VP[r]*wp[0]+VP[r+4]*wp[1]+VP[r+8]*wp[2]+VP[r+12]); if(q[3]<=0.1) continue; const sx=(q[0]/q[3]*0.5+0.5)*cw, sy=(1-(q[1]/q[3]*0.5+0.5))*ch; if(sx<0||sx>cw||sy<0||sy>ch) continue; const d=Math.hypot(sx-PT0[0],sy-PT0[1]); if(d<bd){ bd=d; best=i; bp=[sx,sy]; } }
   XP.pick=best; const tg=$('#tag3d');
   if(AX){ const wp=[c.x,2.0,c.z], q=[0,1,2,3].map(r=>VP[r]*wp[0]+VP[r+4]*wp[1]+VP[r+8]*wp[2]+VP[r+12]); const sh=shadedAt(c.x,c.z,XP.S,e,P.L,1.3), dn=e.alt>0.02; tg.style.display='block'; tg.style.left=((q[0]/q[3]*0.5+0.5)*cw)+'px'; tg.style.top=((1-(q[1]/q[3]*0.5+0.5))*ch)+'px'; tg.innerHTML=`YOU · ${!dn?'night':sh?'<b style="color:#a9b7bf">in shade</b>':'<b style="color:#f3c65e">in sun</b>'} · W A S D to move`; }
   else if(best>=0&&bd<Math.min(cw,ch)*0.45){ const s=XP.S[best], th=thrOf(ELS[best],m,p); tg.style.display='block'; tg.style.left=bp[0]+'px'; tg.style.top=bp[1]+'px';
     const out=s.open===1, cmp=m.sig==='hum'?(s.d<=th?'≤':'>'):(s.d>=th?'≥':'<');
-    tg.innerHTML=`strip ${ELS[best].s>0?'S':'N'}${ELS[best].i+1} · ${sval(m,s.d)} ${cmp} ${sval(m,th)} → <b style="color:${out?'#ff6a2b':'#fff'}">${out?'OUT':'ROLLED'}</b>`; } else tg.style.display='none';
+    tg.innerHTML=xpWhy(best,m,p); } else tg.style.display='none';
   XP.hudT-=dt; if(XP.hudT<=0){ XP.hudT=0.12; xpHUD(e,m,p); } }
 function xpHUD(e,m,p){ const S=XP.S, out=S.reduce((a,s)=>a+s.ex,0)/NE, nOut=S.filter(s=>s.open).length, c=XP.cam;
   const sh=shadedAt(c.x,c.z,S,e,P.L,1.3), dn=e.alt>0.02, onYou=dn?(sh?e.dif:e.ghi):0, area=shadeArea(S,e,P.L);
@@ -1314,36 +1585,85 @@ function xpHUD(e,m,p){ const S=XP.S, out=S.reduce((a,s)=>a+s.ex,0)/NE, nOut=S.fi
     $('#lv3').innerHTML=`${nOut} of ${NE} strips out · ${(out*P.L).toFixed(1)} m avg`;
     $('#lv4').innerHTML=dn?`${area.toFixed(0)} m² shade · you: ${sh?'shade':'sun'}`:'night — canopy rolled';
     const k=Math.floor(performance.now()/700)%5; $$('#loopEl .node').forEach((n,i)=>n.classList.toggle('act',i===k)); } }
-const VIEWS={stand:{x:1.1,y:1.6,z:2.2,yaw:-1.45,pitch:0.3},bench:{x:-2.2,y:1.12,z:-1.45,yaw:Math.PI,pitch:0.12},up:{x:0.2,y:1.6,z:1.1,yaw:-0.4,pitch:1.15},path:{x:0.3,y:1.6,z:14,yaw:0,pitch:0.06},out:{x:11,y:1.7,z:10,yaw:-0.83,pitch:0.04}};
+const VIEWS={stand:{x:1.1,y:1.6,z:2.2,yaw:-1.45,pitch:0.3},bench:{x:-2.6,y:1.12,z:5.85,yaw:Math.PI,pitch:0.42},seats:{x:0.9,y:1.35,z:6.6,yaw:-1.66,pitch:0.12},skin:{x:3.4,y:1.6,z:3.0,yaw:0.72,pitch:0.04},up:{x:0.2,y:1.6,z:1.1,yaw:-0.4,pitch:1.15},path:{x:0.3,y:1.6,z:14,yaw:0,pitch:0.06},out:{x:11,y:1.7,z:10,yaw:-0.83,pitch:0.04}};
 function xpUI(){ const cv=$('#gl');
   fillSel($('#xLoc'),CITY_IDS,CITY_IDS.map(k=>LOCS[k].name),XP.loc); fillSel($('#xMon'),[1,2,3,4,5,6,7,8,9,10,11,12],MONTHS,XP.month); fillSel($('#xMat'),MAT_IDS,MAT_IDS.map(k=>MATS[k].name),XP.mat);
   $('#xLoc').onchange=e=>{ XP.loc=e.target.value; xpPrewarm(); }; $('#xMon').onchange=e=>{ XP.month=+e.target.value; xpPrewarm(); }; $('#xMat').onchange=e=>{ XP.mat=e.target.value; xpPrewarm(); if(XP.thermal) setThermal(true); }; $('#xCl').onchange=e=>{ XP.cloud=e.target.checked; xpPrewarm(); };
   $('#xT').oninput=e=>{ XP.t=+e.target.value; xpPrewarm(); }; $('#xSp').onchange=e=>{ XP.speed=+e.target.value; };
   $('#xMore').onclick=()=>$('#hudB').classList.toggle('open');
   $('#xPlay').onclick=()=>{ XP.run=!XP.run; $('#xPlay').textContent=XP.run?'❚❚':'▶'; };
-  $('#views').onclick=e=>{ const b=e.target.closest('button'); if(!b||!b.dataset.v) return; const v=b.dataset.v; if(v==='axo'){ XP.mode='axo'; if(!XP.thAuto){ XP.thAuto=true; setThermal(true); } } else { XP.mode='fp'; Object.assign(XP.cam,VIEWS[v]); } $$('#views button[data-v]').forEach(x=>x.classList.toggle('on',x===b)); $('#hint').style.opacity=0; };
+  $('#views').onclick=e=>{ const b=e.target.closest('button'); if(!b||!b.dataset.v) return; const v=b.dataset.v; if(v==='skin') skinDay(); if(v==='axo'){ XP.mode='axo'; if(!XP.thAuto){ XP.thAuto=true; setThermal(true); } } else { XP.mode='fp'; Object.assign(XP.cam,VIEWS[v]); } $$('#views button[data-v]').forEach(x=>x.classList.toggle('on',x===b)); $('#hint').style.opacity=0; };
   $('#xTh').onclick=()=>setThermal(!XP.thermal);
   cv.addEventListener('wheel',e=>{ if(XP.mode!=='axo') return; e.preventDefault(); XP.axo.zoom=clamp(XP.axo.zoom*(1+e.deltaY*0.001),4,22); },{passive:false});
   let drag=null; cv.addEventListener('pointerdown',e=>{ drag=[e.clientX,e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove',e=>{ if(drag||e.pointerType!=='mouse') return; const r=cv.getBoundingClientRect(); XP.ptr=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]; XP.ptrT=performance.now(); });
+  cv.addEventListener('pointerleave',()=>{ XP.ptrT=0; });
   cv.addEventListener('pointermove',e=>{ if(!drag) return; const dx=e.clientX-drag[0], dy=e.clientY-drag[1]; drag=[e.clientX,e.clientY]; if(XP.mode==='axo'){ XP.axo.az-=dx*0.006; XP.axo.el=clamp(XP.axo.el+dy*0.004,0.12,1.5); } else { XP.cam.yaw+=dx*0.0045; XP.cam.pitch=clamp(XP.cam.pitch+dy*0.0045,-1.3,1.45); } if(!XP.dragged){ XP.dragged=true; $('#hint').style.opacity=0; } });
   cv.addEventListener('pointerup',()=>drag=null); cv.addEventListener('pointercancel',()=>drag=null);
   const km={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',ShiftLeft:'run'};
+  addEventListener('keydown',e=>{ if(e.code==='KeyC'&&inView($('#stage'))&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){ XP.keyCloud=true; } });
+  addEventListener('keyup',e=>{ if(e.code==='KeyC') XP.keyCloud=false; });
   addEventListener('keydown',e=>{ if(!inView($('#stage'))) return; const k=km[e.code]; if(k){ XP.keys[k]=true; if(k!=='run') e.preventDefault(); if(!XP.dragged){ XP.dragged=true; $('#hint').style.opacity=0; } } });
   addEventListener('keyup',e=>{ const k=km[e.code]; if(k) XP.keys[k]=false; });
   $$('#pad button').forEach(b=>{ const k=b.dataset.k; b.addEventListener('pointerdown',e=>{ e.preventDefault(); XP.keys[k]=true; }); for(const ev of ['pointerup','pointerleave','pointercancel']) b.addEventListener(ev,()=>XP.keys[k]=false); }); }
 function setThermal(on){ XP.thermal=on; $('#xTh').classList.toggle('on',on); const m=MATS[XP.mat]; $('#axoLeg').style.display=on?'block':'none'; $('#axoLeg').innerHTML=m.sig==='hum'?`THERMAL VIEW · wood moisture 20 %<span class="gr"></span>4 % · opens ≤ ${m.open} %`:`THERMAL VIEW · surface 20 °C<span class="gr"></span>75 °C · strips open at 40–50 °C`; }
-XP.loadDay=function(cfg){ XP.mode='fp'; XP.loc=cfg.loc; XP.month=cfg.month; XP.mat=cfg.mat; XP.cloud=!!cfg.cloud; XP.p={grad:cfg.grad??60,thrShift:cfg.thrShift||0,band:cfg.band??null}; XP.t=cfg.hour??9; XP.run=true; $('#xPlay').textContent='❚❚';
+/* the visitor's hand as a cloud: raise a hand to the sun (webcam / Quest) or hold C / the cloud button.
+   It only cuts the direct sun in the same climate model; everything else follows from the strips' own rule. */
+XP.hc=0; XP.hcT=0; XP.hcSrc='';
+/* rain (what-if): the air is saturated and 3 C cooler, direct sun almost gone. Not climate data. */
+XP.rain=false;
+XP.rainAt=null;
+function rainNow(t){ t=t??XP.t; return XP.rain||(XP.rainAt!=null&&t>=XP.rainAt&&t<=XP.rainAt+2); }
+function rainEnv(e){ return rainNow(e.t%24)?rainOf(e):e; }
+/* the shade-growing seats: five continuous tapes, seat -> back -> arch; only the 1.1 m tip is two-way SMP (pavilion thresholds) */
+const SEATS=[[2.6,6.0],[-2.6,6.0],[-6.3,0.6]], SEAT_N=5, SEAT_L=1.1, SEAT_THR=[...Array(SEAT_N)].map((_,i)=>MATS.smp.open+MATS.smp.fld*0.6*(2*Math.abs((i-(SEAT_N-1)/2)/((SEAT_N-1)/2))-1));
+const SEAT_PROF=(()=>{ const P=[[0.25,0.45],[-0.22,0.45]]; for(let k=1;k<=6;k++){ const a=k/6*Math.PI/2; P.push([-0.22-0.08*Math.sin(a),0.45+0.08*(1-Math.cos(a))]); }
+  for(let y=0.6;y<=1.45+1e-9;y+=0.085) P.push([-0.30-0.04*(y-0.6)/0.85,y]); for(let k=1;k<=10;k++){ const a=k/10*Math.PI/2, r=0.5; P.push([-0.334+r-r*Math.cos(a),1.45+r*Math.sin(a)]); } return P; })();
+/* the breathing skin: a wall of wood bilayer flaps east of the pavilion; open in dry air, sealed in humid air (12 % MC, graded 11 -> 13 % top to bottom, band 1.5 %) */
+const SKIN={x:6.4,z0:-1.9,z1:1.9,rows:8,cols:7,y0:0.35,y1:2.65}, SKIN_THR=[...Array(SKIN.rows)].map((_,r)=>11+2*r/(SKIN.rows-1));
+function ruleInit(thr,v){ return thr.map(()=>({d:v,open:0,ex:0})); }
+function ruleStep(S,thr,v,dt,tau,band,hum){ const k=1-Math.exp(-dt/tau), kr=1-Math.exp(-dt/0.05); S.forEach((s,i)=>{ s.d+=(v-s.d)*k; const th=thr[i]; if(hum){ if(s.d<=th) s.open=1; else if(s.d>=th+band) s.open=0; } else { if(s.d>=th) s.open=1; else if(s.d<=th-band) s.open=0; } s.ex+=(s.open-s.ex)*kr; }); }
+function dualStep(S,thr,e,dt){ const k=1-Math.exp(-dt/MATS.smp.tau), kw=1-Math.exp(-dt/WET.tau), kr=1-Math.exp(-dt/0.05); S.forEach((s,i)=>{ s.d+=(e.Ts-s.d)*k; if(s.oh===undefined){ s.oh=0; s.w=e.mc; s.ow=0; }
+  if(s.d>=thr[i]) s.oh=1; else if(s.d<=thr[i]-MATS.smp.band) s.oh=0; s.w+=(e.mc-s.w)*kw; if(s.w>=WET.thr) s.ow=1; else if(s.w<=WET.thr-WET.band) s.ow=0; s.open=(s.oh||s.ow)?1:0; s.ex+=(s.open-s.ex)*kr; }); }
+
+/* skin wall: jump to a day and hour where it actually works (Istanbul July: rows open one by one 08:50-11:10 as the morning dries the wood) */
+function skinDay(){ const still=(XP.loc==='ank'||XP.loc==='mad'||XP.loc==='phx'||XP.loc==='dxb')&&XP.month>=4&&XP.month<=9 || XP.loc==='phx';
+  if(still||XP.t<8||XP.t>11.5){ if(still){ XP.loc='ist'; XP.month=7; } XP.t=8.6; XP.run=true; $('#xPlay').textContent='❚❚';
+    $('#xLoc').value=XP.loc; $('#xMon').value=XP.month; $('#xT').value=XP.t; xpPrewarm(); }
+  const tg=$('#xSkinTag'); if(tg){ tg.innerHTML=`<b>Skin wall</b> · ${LOCS[XP.loc].name}, ${MONTHS[XP.month-1]}, from 08:36 · the wood dries in the morning sun and the 8 rows open one by one, top to bottom (11 → 13 % MC). `+(still?'<br>Switched here because in a dry summer (e.g. Ankara July, wood 5–11 % MC all day) the wall stays fully open and does not move.':''); tg.style.display='block'; clearTimeout(tg._t); tg._t=setTimeout(()=>tg.style.display='none',9000); } }
+function extraStep(e,dt){ if(!XP.seatS) XP.seatS=ruleInit(SEAT_THR,e.Ts); if(!XP.skinS) XP.skinS=ruleInit(SKIN_THR,e.mc);
+  dualStep(XP.seatS,SEAT_THR,e,dt); ruleStep(XP.skinS,SKIN_THR,e.mc,dt,MATS.wood.tau,1.5,true); }
+function xpEnv(t){ const e=rainEnv(env(t,XP.month,XP.loc,XP.cloud)); if(XP.hc<0.01) return e; const dni=e.dni*(1-0.4*XP.hc), dif=e.dif*(1+0.6*XP.hc), ghi=dni*Math.max(0,Math.sin(e.alt))+dif;  // the model's own passing cloud (direct ×0.6, diffuse ×1.6), scaled by how far the hand is up
+  return {...e,dni,dif,ghi,Ts:e.T+0.6*ghi/17}; }
+function rainTag(){ const tg=$('#xRainTag'); if(!tg) return; if(!rainNow()||!XP.skinS){ tg.style.display='none'; return; } const e=XP.e||xpEnv(XP.t), sealed=XP.skinS.filter(q=>!q.open).length, out=XP.S.filter(q=>q.open).length, tips=XP.seatS?XP.seatS.filter(q=>q.open).length:0;
+  const cov=XP.S.filter(q=>q.ow).length; tg.style.display='block'; tg.innerHTML=`☔ <b>Rain (what-if)</b> · air 98 % RH · strip surface ${e.Ts.toFixed(1)} °C (too cool for the SMP)<br><b style="color:#7fc8d6">canopy ${out} / ${NE} out${cov?` · ${cov} held out by the wet wood layer: it covers you`:' · wood layer still taking up water…'}</b> · seat tips ${tips} / ${SEAT_N} · skin ${sealed} / ${SKIN.rows} rows sealed`; }
+function hcUpdate(dt,raised,src){ rainTag(); XP.hcT=raised?1:0; if(raised) XP.hcSrc=src; XP.hc+=(XP.hcT-XP.hc)*(1-Math.exp(-dt/0.5)); if(XP.hc<0.005) XP.hc=0;
+  const sh=$('#xShade'); if(sh) sh.style.opacity=XP.hc.toFixed(2); const tg=$('#xCloudTag'); if(!tg) return; if(XP.hc>0.05&&XP.S){ const m=MATS[XP.mat], p={...XP.p,cloud:XP.cloud}, e=XP.e||xpEnv(XP.t), n=XP.S.filter(q=>q.open).length, held=XP.S.filter((q,i)=>q.open&&(m.sig==='hum'?q.d>thrOf(ELS[i],m,p):q.d<thrOf(ELS[i],m,p))).length;
+    tg.style.display='block'; tg.style.opacity=Math.min(1,XP.hc*1.5);
+    tg.innerHTML=`☁ <b>${XP.hcSrc||'A cloud passes'}</b> · direct sun −${Math.round(40*XP.hc)} % · ${m.sname} ${sval(m,XP.S[NS/2|0].d)}<br>${n} / ${NE} strips out${held?` · <b style="color:#ffb347">${held} held out only by the ${bandOf(m,p)} ${m.unit} memory band</b>`:''}${n<NE&&held===0&&n>0?' · some strips rolled back':''}`; }
+  else tg.style.display='none'; }
+/* pointing: the strip under the mouse, under your webcam fingertip, or (no pointer) the strip at the centre of view */
+XP.ptr=null; XP.ptrT=0;
+function xpPointer(cw,ch){ const now=performance.now(); if(XP.ptr&&now-XP.ptrT<2500) return [XP.ptr[0]*cw,XP.ptr[1]*ch]; return [cw/2,ch*0.45]; }
+function xpWhy(i,m,p){ const el=ELS[i], s=XP.S[i], th=thrOf(el,m,p), band=bandOf(m,p), hum=m.sig==='hum', out=s.open===1;
+  const above=hum?s.d<=th:s.d>=th, back=hum?th+band:th-band, k=Math.round(Math.abs(el.u)*(NS-1)/2), pat=GPAT[p.pat]||GPAT.centre;
+  const l1=`strip ${el.s>0?'S':'N'}${el.i+1} · ${m.sname} ${sval(m,s.d)} → <b style="color:${out?'#ff6a2b':'#fff'}">${out?'OUT':'ROLLED'}</b>`;
+  const l2=(out&&s.ow&&!s.oh)?`<b style="color:#7fc8d6">opened by the wet wood layer</b>: wood ${s.w.toFixed(1)} % MC ≥ ${WET.thr} % · the SMP alone (${sval(m,th)}) would roll it back`:out?(above?`it is past its threshold ${sval(m,th)}`:`below its threshold ${sval(m,th)}, but held out by the ${band} ${m.unit} memory band · rolls back at ${sval(m,back)}`)
+              :`snaps out at ${sval(m,th)}${above?' (lagging)':` · needs ${(Math.abs(th-s.d)).toFixed(1)} ${m.unit} more`}`;
+  const l3=`threshold ${sval(m,th)} from the gradient (${pat.n.toLowerCase()}) · ${k===0?'centre strip':k+' from the centre'}`;
+  return `${l1}<br><span style="color:var(--dim)">${l2}<br>${l3}</span>`; }
+XP.loadDay=function(cfg){ XP.mode='fp'; XP.loc=cfg.loc; XP.month=cfg.month; XP.mat=cfg.mat; XP.cloud=!!cfg.cloud; XP.p={grad:cfg.grad??60,thrShift:cfg.thrShift||0,band:cfg.band??null,pat:cfg.pat||'centre',wet:cfg.wet??true}; XP.rainAt=cfg.rainAt??null; if(typeof setRain==='function') setRain(false); XP.t=cfg.hour??9; XP.run=true; $('#xPlay').textContent='❚❚';
   $('#xLoc').value=XP.loc; $('#xMon').value=XP.month; $('#xMat').value=XP.mat; $('#xCl').checked=XP.cloud; $('#xT').value=XP.t; Object.assign(XP.cam,VIEWS.stand); $$('#views button').forEach(x=>x.classList.toggle('on',x.dataset.v==='stand'));
   xpPrewarm(); goTo('xp'); };
 
 /* ================= BOOT ================= */
 function boot(){ $('#figSG').innerHTML=figSG(); $('#figHS').innerHTML=figHS();
   $$('.ref .add').forEach(b=>{ b.onclick=()=>{ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const fig=b.closest('.fig'); const img=document.createElement('img'); img.src=URL.createObjectURL(f); fig.querySelector('svg')?.remove(); fig.querySelector('img')?.remove(); fig.prepend(img); fig.querySelector('.cap').textContent='photo · credit: ICD/IntCDC University of Stuttgart'; }; inp.click(); }; });
-  initLab(); an3Init(); labFindings(); initPoss(); drawScn(); redrawLab(); try{ xpInit(); }catch(err){ console.error(err); $('#hint').textContent='3D view failed: '+err.message; }
+  initLab(); an3Init(); labFindings(); initPoss(); initFam(); initOF(); drawScn(); redrawLab(); drawPT(); try{ xpInit(); }catch(err){ console.error(err); $('#hint').textContent='3D view failed: '+err.message; }
   let last=performance.now();
   const loop=now=>{ const dt=Math.min(0.1,(now-last)/1000); last=now; labTick(now); if((inView($('#stage'))||inView($('#loop')))&&!(typeof XR!=='undefined'&&XR.on)) xpFrame(dt); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
-  let rz=null; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ redrawLab(); drawScn(); },150); });
+  let rz=null; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ redrawLab(); drawScn(); drawFam(); drawPT(); drawOF(); },150); });
 }
 boot();
 </script>
@@ -1368,7 +1688,7 @@ layout(location=0) in vec3 aP; layout(location=1) in vec2 aU; uniform mat4 uM; o
 const XFS=`#version 300 es
 precision highp float; in vec2 vU; uniform sampler2D uT; out vec4 o; void main(){ vec4 c=texture(uT,vU); if(c.a<.05) discard; o=c; }`;
 const PW=.36,PH=.27;// panel size (m)
-const PBTN=[['−1 h',()=>xrTime(-1)],['play',()=>{XP.run=!XP.run;$('#xPlay').textContent=XP.run?'❚❚':'▶'}],['+1 h',()=>xrTime(1)],['thermal',()=>setThermal(!XP.thermal)],['1:70',()=>xrMaq()]];
+const PBTN=[['−1 h',()=>xrTime(-1)],['play',()=>{XP.run=!XP.run;$('#xPlay').textContent=XP.run?'❚❚':'▶'}],['+1 h',()=>xrTime(1)],['thermal',()=>setThermal(!XP.thermal)],['rain',()=>setRain(!XP.rain)],['1:70',()=>xrMaq()]];
 function xrTime(d){XP.t=((XP.t+d)%24+24)%24;$('#xT').value=XP.t;xpPrewarm()}
 function xrInitGL(){const gl=GLX.gl;if(GLX.tx)return;const mk=(vs,fs)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));gl.attachShader(p,sh)}gl.linkProgram(p);return{p,uM:gl.getUniformLocation(p,'uM'),uT:gl.getUniformLocation(p,'uT')}};
  GLX.tx=mk(XVS,XFS);const vao=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,b);
@@ -1381,18 +1701,22 @@ function panelLocal(p){// rig-local point → panel coords (u,v in m, d = distan
  const q=[p[0]-PANEL.o[0],p[1]-PANEL.o[1],p[2]-PANEL.o[2]];const a=rotY(-PANEL.ry,q);const c=Math.cos(-PANEL.rx),s=Math.sin(-PANEL.rx);return[a[0],a[1]*c-a[2]*s,a[1]*s+a[2]*c]}
 function panelModel(){const cy=Math.cos(PANEL.ry),sy=Math.sin(PANEL.ry),cx=Math.cos(PANEL.rx),sx=Math.sin(PANEL.rx);
  const Ry=new Float32Array([cy,0,-sy,0,0,1,0,0,sy,0,cy,0,0,0,0,1]),Rx=new Float32Array([1,0,0,0,0,cx,sx,0,0,-sx,cx,0,0,0,0,1]);const T=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,PANEL.o[0],PANEL.o[1],PANEL.o[2],1]);return M4.mul(rigM(),M4.mul(T,M4.mul(Ry,Rx)))}
-function drawPanelTex(hot){const c=GLX.pc,x=c.getContext('2d'),m=MATS[XP.mat],e=XP.e||env(XP.t,XP.month,XP.loc,XP.cloud),S=XP.S,p={...XP.p,cloud:XP.cloud};
+function drawPanelTex(hot){const c=GLX.pc,x=c.getContext('2d'),m=MATS[XP.mat],e=XP.e||xpEnv(XP.t),S=XP.S,p={...XP.p,cloud:XP.cloud};
  x.clearRect(0,0,720,540);x.fillStyle='rgba(11,11,12,.9)';x.fillRect(0,0,720,540);x.strokeStyle='rgba(255,140,26,.8)';x.lineWidth=3;x.strokeRect(2,2,716,536);
  const ci=ELS.findIndex(el=>el.s===1&&el.i===Math.floor(NS/2)),v=S[ci].d,th=thrOf(ELS[ci],m,p),nOut=S.filter(s=>s.open).length;const hp=XR.head||[XR.pos[0],1.6,XR.pos[1]];const sh=shadedAt(hp[0],hp[2],S,e,P.L,1.3),dn=e.alt>0.02;
  x.fillStyle='#fff';x.font='700 64px ui-monospace,Menlo,monospace';x.fillText(fmtH(XP.t),24,74);x.font='26px ui-monospace,Menlo,monospace';x.fillStyle='rgba(241,239,233,.7)';x.fillText(`${LOCS[XP.loc].name} · ${MONTHS[XP.month-1]} · ${m.name}`,24,112);
  x.fillStyle=m.col;x.fillText(`${m.sig==='hum'?'wood':'surface'} ${sval(m,v)}  ${m.sig==='hum'?(v<=th?'≤':'>'):(v>=th?'≥':'<')}  ${sval(m,th)}`,24,156);
  x.fillStyle='#ffb347';x.fillText(`canopy out ${nOut} / ${NE}`,24,196);x.fillStyle=!dn?'#9fb6d0':sh?'#9fd6ad':'#f0c45a';x.fillText(`you: ${!dn?'night':sh?'SHADE':'SUN'}${XP.run?'':'  · paused'}`,24,236);
- x.fillStyle='rgba(241,239,233,.55)';x.font='19px ui-monospace,Menlo,monospace';x.fillText(XR.on&&XR.dbg?('▸ '+XR.dbg):'pinch index = walk · ring = left · pinky = right',24,282);
- const bw=128,bh=150,gy=330;PBTN.forEach(([t],i)=>{const bx=12+i*140;const on=(t==='thermal'&&XP.thermal)||(t==='1:70'&&XR.maq)||(t==='play'&&!XP.run);x.fillStyle=hot===i?'#ff8c1a':on?'#e2421c':'#1f1f21';x.fillRect(bx,gy,bw,bh);x.strokeStyle='rgba(255,255,255,.35)';x.strokeRect(bx,gy,bw,bh);
-  x.fillStyle=hot===i||on?'#1a0b05':'#fff';x.font='700 32px ui-monospace,Menlo,monospace';x.textAlign='center';x.fillText(t==='play'?(XP.run?'❚❚':'▶'):t,bx+bw/2,gy+bh/2+11);x.textAlign='left'});
+ x.fillStyle='rgba(241,239,233,.55)';x.font='19px ui-monospace,Menlo,monospace';
+ if(rainNow()&&XP.skinS){x.fillStyle='#a0c8ff';x.fillText(`☔ rain · skin ${XP.skinS.filter(q=>!q.open).length}/${SKIN.rows} rows sealed · canopy ${S.filter(q=>q.open).length}/${NE} out`,24,282)}
+ else if(XP.hc>0.05){x.fillStyle='#a9c4e0';x.fillText(`☁ your hand is a cloud · sun −${Math.round(40*XP.hc)} % · ${S.filter(q=>q.open).length}/${NE} out`,24,282)}
+ else if(XR.why>=0){const q=S[XR.why],t2=thrOf(ELS[XR.why],m,p);x.fillStyle='#ffb347';x.fillText(`strip ${ELS[XR.why].s>0?'S':'N'}${ELS[XR.why].i+1} · ${sval(m,q.d)} vs ${sval(m,t2)} → ${q.open?'OUT':'ROLLED'}${q.open&&(m.sig==='hum'?q.d>t2:q.d<t2)?' (memory band)':''}`,24,282)}
+ else x.fillText(XR.on&&XR.dbg?('▸ '+XR.dbg):'pinch index = walk · ring = left · pinky = right · raise a hand = cloud · point = strip',24,282);
+ const bw=106,bh=150,gy=330;PBTN.forEach(([t],i)=>{const bx=12+i*117;const on=(t==='thermal'&&XP.thermal)||(t==='rain'&&XP.rain)||(t==='1:70'&&XR.maq)||(t==='play'&&!XP.run);x.fillStyle=hot===i?'#ff8c1a':on?'#e2421c':'#1f1f21';x.fillRect(bx,gy,bw,bh);x.strokeStyle='rgba(255,255,255,.35)';x.strokeRect(bx,gy,bw,bh);
+  x.fillStyle=hot===i||on?'#1a0b05':'#fff';x.font='700 26px ui-monospace,Menlo,monospace';x.textAlign='center';x.fillText(t==='play'?(XP.run?'❚❚':'▶'):t,bx+bw/2,gy+bh/2+9);x.textAlign='left'});
  const gl=GLX.gl;gl.bindTexture(gl.TEXTURE_2D,GLX.ptex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
 // button hit: panel uv → index (canvas 720×540 maps to PW×PH, origin bottom-left in panel space)
-function panelHit(u,v){const px=u/PW*720,py=(1-v/PH)*540;if(py<330||py>480)return -1;const i=Math.floor((px-12)/140);if(i<0||i>=PBTN.length)return -1;return(px-12-i*140)<=128?i:-1}
+function panelHit(u,v){const px=u/PW*720,py=(1-v/PH)*540;if(py<330||py>480)return -1;const i=Math.floor((px-12)/117);if(i<0||i>=PBTN.length)return -1;return(px-12-i*117)<=106?i:-1}
 function xrMaq(){XR.maq=!XR.maq;if(XR.maq){const h=XR.head||[XR.pos[0],1.6,XR.pos[1]],f=XR.fwd||[0,0,-1];const a=[h[0]+f[0]*.65,.85,h[2]+f[2]*.65];XR.maqM=scaleAt(a,MAQ);XR.maqInv=M4.inv(XR.maqM)}}
 /* ---------- gestures ---------- */
 const JN={wrist:'wrist',thumb:'thumb-tip',index:'index-finger-tip',ring:'ring-finger-tip',pinky:'pinky-finger-tip',midBase:'middle-finger-phalanx-proximal'};
@@ -1416,25 +1740,27 @@ function xrView(VPw,Vw,Pm,eyeW,e,sk){const gl=GLX.gl,sun=sunDir(e);
 /* ---------- frame ---------- */
 function xrFrame(t,frame){const s=frame.session;s.requestAnimationFrame(xrFrame);const dt=Math.min(.05,XR.last?(t-XR.last)/1000:.016);XR.last=t;const gl=GLX.gl,m=MATS[XP.mat],p={...XP.p,cloud:XP.cloud};
  // simulation (same as the desktop view)
- if(XP.run){const dh=dt*XP.speed,n=Math.max(1,Math.ceil(dh/0.02));for(let k=0;k<n;k++){XP.t+=dh/n;const e=env(XP.t,XP.month,XP.loc,XP.cloud);const o0=XP.S.map(q=>q.open);stepState(XP.S,e,dh/n,m,p);XP.S.forEach((q,i)=>{if(q.open!==o0[i])XP.tch[i]=XP.t})}if(XP.t>=24)XP.t-=24;$('#xT').value=XP.t}
- XP.walker+=dt;const e=env(XP.t,XP.month,XP.loc,XP.cloud);XP.e=e;const sk=skyCols(e);
+ if(XP.run){const dh=dt*XP.speed,n=Math.max(1,Math.ceil(dh/0.02));for(let k=0;k<n;k++){XP.t+=dh/n;const e=xpEnv(XP.t);const o0=XP.S.map(q=>q.open);stepState(XP.S,e,dh/n,m,p);extraStep(e,dh/n);XP.S.forEach((q,i)=>{if(q.open!==o0[i])XP.tch[i]=XP.t})}if(XP.t>=24)XP.t-=24;$('#xT').value=XP.t}
+ XP.walker+=dt;const e=xpEnv(XP.t);XP.e=e;const sk=skyCols(e);
  const pose=frame.getViewerPose(XR.ref);if(!pose)return;const hq=pose.transform.orientation,hp=pose.transform.position;const hq4=[hq.x,hq.y,hq.z,hq.w];
  const fL=qRot(hq4,[0,0,-1]);let fw=rotY(XR.yaw,[fL[0],0,fL[2]]);const fl=Math.hypot(fw[0],fw[2])||1;fw=[fw[0]/fl,0,fw[2]/fl];XR.fwd=fw;XR.head=toW([hp.x,hp.y,hp.z]);
  // input: hands, controllers
- let walk=0,turn=0,strafe=[0,0];const hg=new Geo(),tips=[];let handSeen=false;
+ let walk=0,turn=0,strafe=[0,0];const hg=new Geo(),tips=[];let handSeen=false,xrRaise=false,xrPtr=null;
  for(const src of s.inputSources){const i=src.handedness==='left'?0:1;
-  if(src.hand){const pts=handPts(frame,src);XR.st[i]=XR.st[i]||{walk:false,right:false,left:false};gesture(XR.st[i],pts);if(pts){handSeen=true;tips.push(pts.index);
+  if(src.hand){const pts=handPts(frame,src);XR.st[i]=XR.st[i]||{walk:false,right:false,left:false};gesture(XR.st[i],pts);if(pts){handSeen=true;tips.push(pts.index);if(pts.wrist[1]>hp.y+0.06&&pts.index[1]>hp.y+0.1)xrRaise=true;else{const hd=toW([hp.x,hp.y,hp.z]),it=toW(pts.index);xrPtr=[it[0]-hd[0],it[1]-hd[1],it[2]-hd[2],hd]}
     for(const k in JN){const w=toW(pts[k]);const r=k==='index'?.011:.008;hg.box(w[0]-r,w[1]-r,w[2]-r,w[0]+r,w[1]+r,w[2]+r,k==='index'?[1,.55,.17,1]:[.95,.9,.85,1])}}}
   else if(src.gamepad&&src.gripSpace){const gp=src.gamepad,b=gp.buttons,ax=gp.axes;const gpose=frame.getPose(src.gripSpace,XR.ref);if(gpose){const t3=gpose.transform.position,tip=qRot([gpose.transform.orientation.x,gpose.transform.orientation.y,gpose.transform.orientation.z,gpose.transform.orientation.w],[0,0,-.06]);const tp=[t3.x+tip[0],t3.y+tip[1],t3.z+tip[2]];tips.push(tp);const w=toW(tp);hg.box(w[0]-.015,w[1]-.015,w[2]-.015,w[0]+.015,w[1]+.015,w[2]+.015,[1,.55,.17,1])}
    if(b[0]&&b[0].pressed)walk=1;const sx=ax[2]||0,sy=ax[3]||0;if(i===0){if(Math.abs(sy)>.2)walk=-sy;if(Math.abs(sx)>.2)strafe=[sx,0]}else if(Math.abs(sx)>.2)turn=-sx;
    XR.btn=XR.btn||{};const fire=(k,on,fn)=>{if(on&&!XR.btn[k])fn();XR.btn[k]=on};if(i===1){fire('A',b[4]&&b[4].pressed,()=>xrTime(1));fire('B',b[5]&&b[5].pressed,()=>setThermal(!XP.thermal))}else{fire('X',b[4]&&b[4].pressed,PBTN[1][1]);fire('Y',b[5]&&b[5].pressed,xrMaq)}}}
+ hcUpdate(dt,xrRaise,'Your raised hand is a cloud');
+ if(xrPtr){const[dx,dy,dz,o]=xrPtr,n=Math.hypot(dx,dy,dz)||1;let bi=-1,ba=0.12;ELS.forEach((el,k)=>{const L=XP.S[k].ex*P.L,w=[el.x,SPY+0.2,el.s*(0.2+Math.max(.3,L*.6))],vx=w[0]-o[0],vy=w[1]-o[1],vz=w[2]-o[2],vn=Math.hypot(vx,vy,vz)||1,a=Math.acos(clamp((vx*dx+vy*dy+vz*dz)/(vn*n),-1,1));if(a<ba){ba=a;bi=k}});XR.why=bi}else XR.why=-1;
  const ga=GRES(XR.st);XR.act=ga;if(ga){if(ga.k==='walk')walk=1;else if(ga.k==='right')turn=-1;else turn=1}if(handSeen)XR.handSeen=true;
  const sp=XR_WALK*(XR.maq?.35:1);if(walk){XR.pos[0]+=fw[0]*sp*dt*walk;XR.pos[1]+=fw[2]*sp*dt*walk}if(strafe[0]){XR.pos[0]+=-fw[2]*sp*dt*strafe[0];XR.pos[1]+=fw[0]*sp*dt*strafe[0]}
  if(turn){const hw=XR.head,d=XR_TURN*dt*turn;XR.yaw+=d;const hl=rotY(XR.yaw,[hp.x,0,hp.z]);XR.pos=[hw[0]-hl[0],hw[2]-hl[2]]}
  XR.pos[0]=clamp(XR.pos[0],-40,40);XR.pos[1]=clamp(XR.pos[1],-40,40);
  // poke panel
  XR.cool-=dt;let hot=-1;for(const tp of tips){const q=panelLocal(tp);if(q[0]>=0&&q[0]<=PW&&q[1]>=0&&q[1]<=PH&&Math.abs(q[2])<.03){const h=panelHit(q[0],q[1]);if(h>=0){hot=h;if(q[2]<.012&&XR.cool<=0){PBTN[h][1]();XR.cool=.6}}}}
- XR.panelT-=dt;if(XR.panelT<=0||hot!==XR.hot){XR.panelT=.25;XR.hot=hot;drawPanelTex(hot)}
+ XR.panelT-=dt;if(XR.panelT<=0||hot!==XR.hot||(XP.hc>0.05&&XR.panelT<0.15)){XR.panelT=.25;XR.hot=hot;drawPanelTex(hot)}
  // geometry for this frame
  const g=new Geo();buildDyn(g,XP.S);up(GLX.dy,g.t);up(GLX.hand,hg.t);const rects=stripRects(XP.S,P.L).slice(0,48);XR.rf=new Float32Array(48*4);rects.forEach((r,i)=>XR.rf.set(r,i*4));XR.nr=rects.length;
  const L=s.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const Ri=M4.inv(rigM());
@@ -1449,7 +1775,7 @@ async function xrEnter(){if(XR.on){XR.session.end();return}const gl=GLX.gl;if(!g
  s.addEventListener('end',()=>{XR.on=false;XR.session=null;$('#xVR').textContent='VR · Quest 3';$('#xVR').classList.remove('on');GLX.gl.bindFramebuffer(GLX.gl.FRAMEBUFFER,null)});
  XR.handSeen=false;setTimeout(()=>{if(XR.on&&!XR.handSeen){const el=document.getElementById('xDbgT');if(el)el.insertAdjacentHTML('beforeend','<br><span style="color:#e8c15a">No hands detected: enable hand tracking in Quest settings (or use controllers).</span>')}},6000);s.requestAnimationFrame(xrFrame)}catch(err){console.error(err);$('#hint').style.opacity=1;$('#hint').textContent='VR could not start: '+err.message}}
 (function xrUI(){const box=$('#views');const b=document.createElement('button');b.id='xVR';b.textContent='VR · Quest 3';b.title='Open this page in the Quest 3 Browser over HTTPS (e.g. GitHub Pages)';box.appendChild(b);b.onclick=xrEnter;
- const help=document.createElement('p');help.className='lede';help.style.fontSize='14px';help.innerHTML='<b>Quest 3:</b> open this page in the Quest Browser (HTTPS link) and press <b>VR · Quest 3</b>. Hands: pinch <b>thumb + index</b> to walk where you look, <b>thumb + ring</b> to turn left, <b>thumb + pinky</b> to turn right; touch the panel at your left hip for −1 h · play · +1 h · thermal · 1:70 model. Controllers: trigger or left stick walks, right stick turns, A = +1 h, B = thermal, X = play/pause, Y = 1:70 model. <b>Desktop without a headset:</b> press <b>Start Camera</b> and use the same pinches in front of your webcam (MediaPipe, processed on this device only).';$('#xpHead').appendChild(help);
+ const help=document.createElement('p');help.className='lede';help.style.fontSize='14px';help.innerHTML='<b>v5 · two decays:</b> each strip has a heat-memory polymer (opens in the heat: shade, orange) and a wood veneer that swells when wet (opens only in rain: cover, blue). Press ☔ Rain and the canopy stays over you. Settings → untick the wood rain layer to compare with v4. <b>New at 1:1:</b> three shade-growing seats beside the path (<b>Sit on the seat</b>) and the breathing skin wall east of the pavilion (<b>Skin wall</b>). Press <b>☔ Rain</b> (or R): the flaps seal themselves, the strips cool. <b>Body:</b> raise a hand to the sun (webcam or Quest) or hold <b>C</b> and your hand becomes a cloud: the strips cool, and the memory band decides which stay out. Point at a strip (mouse, webcam fingertip or Quest index finger) to read why it is out or rolled. <b>Quest 3:</b> open this page in the Quest Browser (HTTPS link) and press <b>VR · Quest 3</b>. Hands: pinch <b>thumb + index</b> to walk where you look, <b>thumb + ring</b> to turn left, <b>thumb + pinky</b> to turn right; touch the panel at your left hip for −1 h · play · +1 h · thermal · 1:70 model. Controllers: trigger or left stick walks, right stick turns, A = +1 h, B = thermal, X = play/pause, Y = 1:70 model. <b>Desktop without a headset:</b> press <b>Start Camera</b> and use the same pinches in front of your webcam (MediaPipe, processed on this device only).';$('#xHelpBody').appendChild(help);{const p0=document.querySelector('#xpHead .lede');if(p0)$('#xHelpBody').prepend(p0.cloneNode(true));}
  const set=ok=>{b.disabled=!ok;if(!ok){b.textContent='VR n/a';b.title='No immersive-vr here: open in the Quest 3 Browser over HTTPS'}};
  if(!navigator.xr)set(false);else navigator.xr.isSessionSupported('immersive-vr').then(set).catch(()=>set(false))})();
 
@@ -1475,10 +1801,14 @@ const GTEST=(()=>{const H=(tip)=>{const p={wrist:[0,0,0],midBase:[0,.09,0],thumb
 const SCALE={MODEL:1/70,ROOT:70,EYE:1.6};
 /* ---------- UI: Start/Stop Camera, Reset Position, debug panel, webcam preview ---------- */
 const CAM={on:false,lm:null,stream:null,err:'',hands:0,st:[{walk:false,right:false,left:false},{walk:false,right:false,left:false}],lastVT:-1,act:null};
-(function(){const box=$('#views');[['xCam','Start Camera'],['xCamStop','Stop Camera'],['xReset','Reset Position']].forEach(([id,t])=>{const b=document.createElement('button');b.id=id;b.textContent=t;box.appendChild(b)});
+(function(){const box=$('#views');[['xCloud','☁ Hold: cloud (C)'],['xCam','Start Camera'],['xCamStop','Stop Camera'],['xReset','Reset Position']].forEach(([id,t])=>{const b=document.createElement('button');b.id=id;b.textContent=t;box.appendChild(b)});
  const st=document.createElement('style');st.textContent='#xDbg{right:38px;top:250px;width:250px}#xDbg .box{font-size:11px;line-height:1.55}#xCamV,#xCamO{position:absolute;right:38px;top:420px;width:220px;transform:scaleX(-1);border-radius:3px;display:none;z-index:3}#xCamO{pointer-events:none;z-index:4}@media (max-width:980px){#xDbg{display:none}}';document.head.appendChild(st);
  const d=document.createElement('div');d.className='hud';d.id='xDbg';d.innerHTML='<div class="box"><div style="opacity:.7">STATUS · DEBUG</div><div id="xDbgT"></div></div>';$('#stage').appendChild(d);
  const v=document.createElement('video');v.id='xCamV';v.playsInline=true;v.muted=true;const o=document.createElement('canvas');o.id='xCamO';$('#stage').append(v,o);
+ $('#xHelp').onclick=()=>{$('#xHelpBox').classList.toggle('on');$('#xHelp').classList.toggle('on')};$('#xDbgB').onclick=()=>{$('#stage').classList.toggle('dbg');$('#xDbgB').classList.toggle('on')};$('#xFull').onclick=()=>{const st=$('#stage');if(document.fullscreenElement)document.exitFullscreen();else if(st.requestFullscreen)st.requestFullscreen()};addEventListener('keydown',e=>{if((e.key==='?'||e.key==='h'||e.key==='H')&&inView($('#stage'))&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))$('#xHelp').click()});
+ $('#xWet').onchange=e=>{XP.p={...XP.p,wet:e.target.checked};};
+ {const rb=$('#xRain');window.setRain=v=>{XP.rain=v;rb.classList.toggle('on',v);rb.textContent=v?'☔ Rain on':'☔ Rain'};rb.onclick=()=>setRain(!XP.rain);addEventListener('keydown',e=>{if(e.code==='KeyR'&&inView($('#stage'))&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))setRain(!XP.rain)});}
+ {const b=$('#xCloud'),on=v=>{XP.btnCloud=v;b.classList.toggle('on',v)};b.addEventListener('pointerdown',e=>{e.preventDefault();on(true)});['pointerup','pointerleave','pointercancel'].forEach(k=>b.addEventListener(k,()=>on(false)));}
  $('#xCam').onclick=startCam;$('#xCamStop').onclick=stopCam;$('#xReset').onclick=()=>{if(XR.on){XR.pos=[VIEWS.stand.x,VIEWS.stand.z];XR.yaw=-VIEWS.stand.yaw;XR.maq=false}else{XP.mode='fp';Object.assign(XP.cam,VIEWS.stand);$$('#views button[data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v==='stand'))}}})();
 async function startCam(){if(XR.on)return;if(!confirm('Webcam access will be requested for hand tracking. Frames are processed on this device only. Continue?'))return;
  try{CAM.err='loading MediaPipe…';const v=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');const fs=await v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
@@ -1489,11 +1819,13 @@ function stopCam(){CAM.on=false;CAM.stream&&CAM.stream.getTracks().forEach(t=>t.
 function camFrame(){const vid=$('#xCamV');if(!CAM.on||!CAM.lm||vid.readyState<2||vid.currentTime===CAM.lastVT)return;CAM.lastVT=vid.currentTime;const res=CAM.lm.detectForVideo(vid,performance.now()),Ls=res.landmarks||[],hd=res.handednesses||res.handedness||[];CAM.hands=Ls.length;
  const ov=$('#xCamO');ov.width=vid.videoWidth;ov.height=vid.videoHeight;const x=ov.getContext('2d');x.clearRect(0,0,ov.width,ov.height);const seen=[false,false];
  Ls.forEach((l,h)=>{const side=(hd[h]&&hd[h][0]&&hd[h][0].categoryName)==='Left'?1:0;// mirrored webcam: MediaPipe "Left" = your right hand
-  seen[side]=true;const P=i=>[l[i].x,l[i].y,l[i].z];gesture(CAM.st[side],{wrist:P(0),midBase:P(9),thumb:P(4),index:P(8),ring:P(16),pinky:P(20)});x.fillStyle='#ff8c1a';l.forEach(p=>{x.beginPath();x.arc(p.x*ov.width,p.y*ov.height,3,0,7);x.fill()})});
+  seen[side]=true;const P=i=>[l[i].x,l[i].y,l[i].z];gesture(CAM.st[side],{wrist:P(0),midBase:P(9),thumb:P(4),index:P(8),ring:P(16),pinky:P(20)});
+  {const g=CAM.st[side],pinch=g.walk||g.right||g.left;if(!pinch&&l[0].y<0.34&&l[12].y<l[0].y-0.12)CAM.raise=performance.now();else if(!pinch){XP.ptr=[1-l[8].x,l[8].y];XP.ptrT=performance.now()}}x.fillStyle='#ff8c1a';l.forEach(p=>{x.beginPath();x.arc(p.x*ov.width,p.y*ov.height,3,0,7);x.fill()})});
  [0,1].forEach(i=>{if(!seen[i])gesture(CAM.st[i],null)})}
 // desktop tick: webcam gestures drive the same walk / turn as in VR (frame-rate independent)
 let camLast=performance.now(),fpsD=60;
 (function tick(now){requestAnimationFrame(tick);const dt=Math.min(.1,(now-camLast)/1000);camLast=now;fpsD=fpsD*.95+.05/Math.max(dt,1e-3);if(XR.on)return;camFrame();CAM.act=CAM.on?GRES(CAM.st):null;
+ {const camR=CAM.on&&performance.now()-(CAM.raise||0)<350;hcUpdate(dt,!!(XP.keyCloud||XP.btnCloud||camR),camR?'Your raised hand is a cloud':'A cloud passes');}
  if(CAM.act&&XP.mode==='fp'){const c=XP.cam;if(CAM.act.k==='walk'){c.x=clamp(c.x+Math.sin(c.yaw)*XR_WALK*dt,-40,40);c.z=clamp(c.z-Math.cos(c.yaw)*XR_WALK*dt,-40,40)}else c.yaw+=(CAM.act.k==='right'?1:-1)*XR_TURN*dt}
  if(now-(tick.t||0)>250){tick.t=now;const K=XP.keys,kw=K.f||K.b,kt=K.l||K.r;$('#xDbgT').innerHTML=`XR: desktop · ${navigator.xr?'WebXR available':'no WebXR'}<br>hands: ${CAM.on?'MediaPipe · '+CAM.hands+' hand(s)':'camera off'}${CAM.err?'<br><span style="color:#e48172">'+CAM.err+'</span>':''}<br>active: ${CAM.act?CAM.act.hand+' hand · '+CAM.act.k:kw||kt?'keys':'—'}<br>forward ${CAM.act&&CAM.act.k==='walk'||K.f?XR_WALK.toFixed(1):'0.0'} m/s · turn ${CAM.act&&CAM.act.k!=='walk'?40:0}°/s<br>scale: model 1:70 · root ×70 · eye ${XP.cam.y.toFixed(2)} m<br>gesture tests ${GTEST} · FPS ${Math.round(fpsD)}`}})(performance.now());
 
@@ -1634,7 +1966,7 @@ const DECK=(()=>{
   slides.forEach((s,j)=>s.classList.toggle('on',j===0));
   if(el){ const s=el.classList.contains('slide')?el:el.closest('.slide'); show(s?slides.indexOf(s):0,{el,instant:true}); } else show(0,{scroll:false});
   // canvas text uses the embedded fonts: redraw once they are ready
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ try{ redrawLab(); drawScn(); }catch(e){} });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ try{ redrawLab(); drawScn(); drawFam(); drawPT(); drawOF(); }catch(e){} });
   return D; })();
 
 </script>
